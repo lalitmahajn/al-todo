@@ -50,6 +50,7 @@
   const toggleSearchBtn = $('toggle-search-btn');
   const searchDrawer = $('search-drawer');
   const dueFilterBtn = $('due-filter-btn');
+  const noDueFilterBtn = $('no-due-filter-btn');
 
   const addTaskForm = $('add-task-form');
   const newTitle = $('new-title');
@@ -639,6 +640,7 @@
       p.classList.toggle('active', p.dataset.filter === filter);
     });
     dueFilterBtn.classList.toggle('active', filter === 'due');
+    noDueFilterBtn.classList.toggle('active', filter === 'nodue');
     render();
   }
 
@@ -650,6 +652,17 @@
 
   dueFilterBtn.addEventListener('click', () => {
     setActiveFilter(state.filter === 'due' ? 'all' : 'due');
+  });
+
+  noDueFilterBtn.addEventListener('click', () => {
+    setActiveFilter(state.filter === 'nodue' ? 'all' : 'nodue');
+  });
+
+  document.querySelectorAll('[data-clear-date]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = $(btn.dataset.clearDate);
+      if (target) target.value = '';
+    });
   });
 
   searchInput.addEventListener('input', () => {
@@ -934,6 +947,8 @@
         if ((t.assignee || 'Both') !== state.filter) return false;
       } else if (state.filter === 'due') {
         if (!t.dueDate || t.dueDate > today) return false;
+      } else if (state.filter === 'nodue') {
+        if (t.dueDate) return false;
       }
       if (state.tagFilter && !(t.tags || []).includes(state.tagFilter)) return false;
       if (state.search) {

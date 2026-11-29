@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <button type="button" id="corner-theme-btn" class="corner-theme-btn" aria-label="Toggle color theme" title="Switch Light / Dark theme">
@@ -149,6 +149,7 @@
               <option value="newest">Newest</option>
             </select>
             <button type="button" class="pill" id="due-filter-btn" data-filter="due">Due / Overdue</button>
+            <button type="button" class="pill" id="no-due-filter-btn" data-filter="nodue">No Due Date</button>
           </div>
           <div id="tag-filters" class="tag-filters" hidden aria-label="Filter by tag"></div>
         </section>
@@ -229,7 +230,10 @@
 
             <div class="field">
               <label for="new-due">Due Date</label>
-              <input type="date" id="new-due">
+              <div class="date-input-row">
+                <input type="date" id="new-due">
+                <button type="button" class="btn btn-ghost btn-clear-date" data-clear-date="new-due" title="Clear due date">No date</button>
+              </div>
             </div>
           </div>
 
@@ -312,7 +316,10 @@
 
           <div class="field">
             <label for="edit-due">Due Date</label>
-            <input type="date" id="edit-due">
+            <div class="date-input-row">
+              <input type="date" id="edit-due">
+              <button type="button" class="btn btn-ghost btn-clear-date" data-clear-date="edit-due" title="Clear due date">No date</button>
+            </div>
           </div>
 
           <div class="field">
@@ -416,6 +423,6 @@
   <script src="config.js"></script>
   <script src="crypto.js"></script>
   <script src="github-sync.js"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
