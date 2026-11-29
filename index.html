@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem('al-color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) {}
+  </script>
+  <title>A &amp; L — Our Shared To-Do</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- LOCK SCREEN -->
+  <main id="lock-screen" class="lock-screen">
+    <section class="lock-card" aria-labelledby="lock-heading">
+      <div class="crest" aria-hidden="true">
+        <svg viewBox="0 0 100 100" class="crest-svg">
+          <circle cx="38" cy="50" r="24" class="crest-ring ring-a" />
+          <circle cx="62" cy="50" r="24" class="crest-ring ring-l" />
+        </svg>
+        <span class="crest-letters">A &amp; L</span>
+      </div>
+
+      <h1 id="lock-heading" class="lock-title">Our Shared Chapter</h1>
+      <p class="lock-subtitle">One quiet place for everything we're building together.</p>
+
+      <div id="demo-notice" class="demo-notice" hidden>
+        <strong>Preview Mode:</strong> No <code>config.js</code> detected yet. Try the app locally with sample tasks, or <a href="setup.html">run the 1-minute GitHub setup</a>.
+      </div>
+
+      <form id="unlock-form" class="unlock-form">
+        <div id="passphrase-group" class="field">
+          <label for="passphrase-input">Shared Passphrase</label>
+          <div class="input-with-action">
+            <input
+              type="password"
+              id="passphrase-input"
+              autocomplete="current-password"
+              placeholder="Enter our passphrase"
+              required
+            >
+            <button type="button" id="toggle-passphrase" class="icon-btn" aria-label="Show passphrase">
+              👁
+            </button>
+          </div>
+          <p id="unlock-error" class="form-error" role="alert" hidden></p>
+        </div>
+
+        <fieldset class="who-fieldset">
+          <legend>Who is checking in?</legend>
+          <div class="who-grid">
+            <label class="who-option who-a">
+              <input type="radio" name="who" value="A" checked>
+              <span class="who-pill">
+                <span class="avatar avatar-a">A</span>
+                <span>Partner A</span>
+              </span>
+            </label>
+            <label class="who-option who-l">
+              <input type="radio" name="who" value="L">
+              <span class="who-pill">
+                <span class="avatar avatar-l">L</span>
+                <span>Partner L</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <button type="submit" id="unlock-btn" class="btn btn-primary btn-full">
+          Open Our List
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- MAIN APP -->
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="mini-crest" aria-hidden="true">A&amp;L</div>
+        <div>
+          <h1 class="app-title">A &amp; L</h1>
+          <p class="app-subtitle" id="sync-status">Synced just now</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="switch-partner-btn" class="partner-badge" title="Switch between A and L">
+          <span class="avatar" id="active-avatar">A</span>
+          <span id="active-partner-label">Signed in as A</span>
+        </button>
+
+        <button type="button" id="sync-btn" class="btn btn-ghost" title="Refresh from GitHub">
+          ↻ Sync
+        </button>
+
+        <button type="button" id="settings-btn" class="btn btn-ghost" command="show-modal" commandfor="settings-dialog" title="Settings &amp; Theme">
+          ⚙
+        </button>
+
+        <button type="button" id="lock-btn" class="btn btn-ghost" title="Lock app">
+          Lock
+        </button>
+      </div>
+    </header>
+
+    <div id="app-demo-banner" class="app-demo-banner" hidden>
+      <span><strong>Preview Mode</strong> — changes save to this browser only.</span>
+      <a href="setup.html">Connect your private GitHub repo →</a>
+    </div>
+
+    <main class="app-main">
+      <!-- COUPLE PROGRESS SUMMARY -->
+      <section class="summary-card" aria-label="Couple progress">
+        <div class="summary-stats">
+          <div class="stat">
+            <span class="stat-value" id="stat-open">0</span>
+            <span class="stat-label">To Do</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value stat-a" id="stat-a">0</span>
+            <span class="stat-label">For A</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value stat-l" id="stat-l">0</span>
+            <span class="stat-label">For L</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value stat-both" id="stat-both">0</span>
+            <span class="stat-label">Together</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value stat-done" id="stat-done">0</span>
+            <span class="stat-label">Done</span>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- QUICK ADD COMPOSER -->
+      <section class="composer-card" aria-label="Add a new task">
+        <form id="add-task-form" class="composer-form">
+          <div class="composer-main-row">
+            <input
+              type="text"
+              id="new-title"
+              placeholder="Add something for A &amp; L… (e.g. Thank-you cards, Book flights)"
+              required
+              autocomplete="off"
+            >
+            <button type="button" id="toggle-details-btn" class="btn btn-ghost" aria-expanded="false" aria-controls="composer-details">
+              + Details
+            </button>
+            <button type="submit" class="btn btn-primary">Add</button>
+          </div>
+
+          <div id="composer-details" class="composer-details" hidden>
+            <div class="details-grid">
+              <div class="field">
+                <label for="new-assignee">Assigned To</label>
+                <select id="new-assignee">
+                  <option value="Both">A &amp; L (Together)</option>
+                  <option value="A">A</option>
+                  <option value="L">L</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="new-due">Due Date</label>
+                <input type="date" id="new-due">
+              </div>
+
+              <div class="field">
+                <label for="new-priority">Priority</label>
+                <select id="new-priority">
+                  <option value="normal">Normal</option>
+                  <option value="high">High</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="new-recur">Repeat</label>
+                <select id="new-recur">
+                  <option value="none">Does not repeat</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="new-tags">Tags (comma-separated)</label>
+              <input type="text" id="new-tags" placeholder="home, paperwork, honeymoon, groceries">
+            </div>
+
+            <div class="field">
+              <label for="new-notes">Notes or Links</label>
+              <textarea id="new-notes" rows="2" placeholder="Any details, confirmation numbers, or URLs…"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="new-subtasks">Subtasks (one per line)</label>
+              <textarea id="new-subtasks" rows="2" placeholder="Step 1&#10;Step 2"></textarea>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- FILTERS & SEARCH -->
+      <section class="toolbar" aria-label="Filter and sort tasks">
+        <div class="filter-pills" id="assignee-filters" role="group" aria-label="Filter by person">
+          <button type="button" class="pill active" data-filter="all">All</button>
+          <button type="button" class="pill" data-filter="A">A</button>
+          <button type="button" class="pill" data-filter="L">L</button>
+          <button type="button" class="pill" data-filter="Both">A &amp; L</button>
+          <button type="button" class="pill" data-filter="due">Due / Overdue</button>
+        </div>
+
+        <div class="toolbar-right">
+          <input type="search" id="search-input" class="search-input" placeholder="Search tasks…" aria-label="Search tasks">
+          <select id="sort-select" class="sort-select" aria-label="Sort tasks">
+            <option value="smart">Smart Sort</option>
+            <option value="due">Due Date</option>
+            <option value="priority">Priority</option>
+            <option value="newest">Newest</option>
+          </select>
+        </div>
+      </section>
+
+      <div id="tag-filters" class="tag-filters" hidden aria-label="Filter by tag"></div>
+
+      <!-- ACTIVE TASK LIST -->
+      <section class="task-list-section" aria-label="Active tasks">
+        <ul id="active-list" class="task-list"></ul>
+        <div id="empty-state" class="empty-state" hidden>
+          <p class="empty-heart" aria-hidden="true">♡</p>
+          <h2>All caught up!</h2>
+          <p>No matching tasks right now. Enjoy the moment together, or add something above.</p>
+        </div>
+      </section>
+
+      <!-- COMPLETED SECTION -->
+      <details id="completed-section" class="completed-section">
+        <summary class="completed-summary">
+          <span>Completed Together (<span id="completed-count">0</span>)</span>
+          <button type="button" id="clear-completed-btn" class="btn btn-text-danger">Clear Completed</button>
+        </summary>
+        <ul id="completed-list" class="task-list completed-list"></ul>
+      </details>
+    </main>
+  </div>
+
+  <!-- TASK DETAIL / EDIT MODAL -->
+  <dialog id="task-dialog" class="modal-dialog" closedby="any" aria-labelledby="dialog-title">
+    <form id="edit-task-form" class="dialog-form">
+      <header class="dialog-header">
+        <h1 id="dialog-title">Edit Task</h1>
+        <button type="button" id="close-task-dialog" class="icon-btn" aria-label="Close">✕</button>
+      </header>
+
+      <div class="dialog-body">
+        <div class="field">
+          <label for="edit-title">Task</label>
+          <input type="text" id="edit-title" required>
+        </div>
+
+        <div class="details-grid">
+          <div class="field">
+            <label for="edit-assignee">Assigned To</label>
+            <select id="edit-assignee">
+              <option value="Both">A &amp; L (Together)</option>
+              <option value="A">A</option>
+              <option value="L">L</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="edit-due">Due Date</label>
+            <input type="date" id="edit-due">
+          </div>
+
+          <div class="field">
+            <label for="edit-priority">Priority</label>
+            <select id="edit-priority">
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="edit-recur">Repeat</label>
+            <select id="edit-recur">
+              <option value="none">Does not repeat</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="edit-tags">Tags (comma-separated)</label>
+          <input type="text" id="edit-tags" placeholder="home, paperwork">
+        </div>
+
+        <div class="field">
+          <label for="edit-notes">Notes &amp; Links</label>
+          <textarea id="edit-notes" rows="3"></textarea>
+          <div id="edit-notes-links" class="notes-links" hidden></div>
+        </div>
+
+        <div class="field">
+          <label>Subtasks</label>
+          <ul id="edit-subtasks-list" class="subtasks-editor"></ul>
+          <div class="subtask-add-row">
+            <input type="text" id="new-subtask-inline" placeholder="Add a subtask…">
+            <button type="button" id="add-subtask-inline-btn" class="btn btn-ghost">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="dialog-footer">
+        <button type="button" id="delete-task-btn" class="btn btn-danger-ghost">Delete Task</button>
+        <div class="dialog-footer-right">
+          <button type="button" id="cancel-task-dialog" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- SETTINGS MODAL -->
+  <dialog id="settings-dialog" class="modal-dialog" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-form">
+      <header class="dialog-header">
+        <h1 id="settings-title">Preferences</h1>
+        <button type="button" id="close-settings-dialog" class="icon-btn" aria-label="Close">✕</button>
+      </header>
+
+      <div class="dialog-body">
+        <fieldset class="field">
+          <legend>Appearance</legend>
+          <div class="theme-options" role="radiogroup" aria-label="Color scheme">
+            <label class="theme-option">
+              <input type="radio" name="theme" value="system">
+              <span>System</span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="light">
+              <span>Light</span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="dark">
+              <span>Dark</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label>Sync &amp; Storage</label>
+          <p class="hint-text" id="settings-repo-info">Running in Demo Mode (browser storage only).</p>
+          <a href="setup.html" class="btn btn-ghost">Open GitHub Setup Wizard</a>
+        </div>
+      </div>
+
+      <footer class="dialog-footer">
+        <span class="hint-text">A &amp; L Shared Planner</span>
+        <button type="button" id="done-settings-dialog" class="btn btn-primary">Done</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="crypto.js"></script>
+  <script src="github-sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

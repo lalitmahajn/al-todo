@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>A &amp; L — One-Time GitHub Setup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .setup-shell {
+      max-width: 620px;
+      margin: 2rem auto;
+      padding: 0 1rem 4rem;
+    }
+    .setup-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .setup-output {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .setup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .status-ok {
+      color: var(--done);
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="setup-shell">
+    <div class="setup-card">
+      <div>
+        <a href="index.html">← Back to A &amp; L To-Do</a>
+        <h1 class="lock-title" style="margin-top: 0.5rem;">A &amp; L · One-Time Setup</h1>
+        <p class="hint-text">
+          This runs 100% locally in your browser. It encrypts your GitHub token using your shared passphrase so you and your fiancée only ever type your passphrase on any device.
+        </p>
+      </div>
+
+      <form id="setup-form" class="unlock-form">
+        <div class="details-grid">
+          <div class="field">
+            <label for="cfg-owner">GitHub Username</label>
+            <input type="text" id="cfg-owner" placeholder="e.g. alex-and-lee" required>
+          </div>
+          <div class="field">
+            <label for="cfg-repo">Private Data Repo Name</label>
+            <input type="text" id="cfg-repo" placeholder="e.g. al-todo-data" required>
+          </div>
+          <div class="field">
+            <label for="cfg-branch">Branch</label>
+            <input type="text" id="cfg-branch" value="main" required>
+          </div>
+          <div class="field">
+            <label for="cfg-path">JSON File Path</label>
+            <input type="text" id="cfg-path" value="todos.json" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cfg-token">Fine-Grained GitHub Token (Contents: Read &amp; Write on the private repo)</label>
+          <input type="password" id="cfg-token" placeholder="github_pat_..." required>
+        </div>
+
+        <div class="field">
+          <label for="cfg-passphrase">Shared Couple Passphrase (use 3–4 words or 12+ characters)</label>
+          <input type="password" id="cfg-passphrase" minlength="8" placeholder="e.g. sunlit-amalfi-coffee-2026" required>
+        </div>
+
+        <p id="setup-error" class="form-error" hidden></p>
+
+        <button type="submit" id="generate-btn" class="btn btn-primary btn-full">
+          Verify Connection &amp; Generate config.js
+        </button>
+      </form>
+
+      <section id="result-section" hidden>
+        <p class="status-ok" id="verify-status"></p>
+        <pre id="config-output" class="setup-output"></pre>
+        <div class="setup-actions">
+          <button type="button" id="download-btn" class="btn btn-primary">Download config.js</button>
+          <button type="button" id="copy-btn" class="btn btn-ghost">Copy to Clipboard</button>
+        </div>
+        <p class="hint-text" style="margin-top: 0.75rem;">
+          Replace <code>config.js</code> in your GitHub Pages repository with this file, commit &amp; push, and you're done!
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script src="crypto.js"></script>
+  <script src="github-sync.js"></script>
+  <script>
+    (() => {
+      const form = document.getElementById('setup-form');
+      const errorEl = document.getElementById('setup-error');
+      const resultSection = document.getElementById('result-section');
+      const verifyStatus = document.getElementById('verify-status');
+      const configOutput = document.getElementById('config-output');
+      const downloadBtn = document.getElementById('download-btn');
+      const copyBtn = document.getElementById('copy-btn');
+      const generateBtn = document.getElementById('generate-btn');
+
+      let generatedCode = '';
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorEl.hidden = true;
+        resultSection.hidden = true;
+
+        const cfg = {
+          owner: document.getElementById('cfg-owner').value.trim(),
+          repo: document.getElementById('cfg-repo').value.trim(),
+          branch: document.getElementById('cfg-branch').value.trim() || 'main',
+          path: document.getElementById('cfg-path').value.trim() || 'todos.json',
+        };
+        const token = document.getElementById('cfg-token').value.trim();
+        const passphrase = document.getElementById('cfg-passphrase').value;
+
+        generateBtn.disabled = true;
+        generateBtn.textContent = 'Verifying & Encrypting…';
+
+        try {
+          // Verify token can read the private repo
+          const fetched = await GitHubSync.fetchTodos(cfg, token);
+          const encryptedToken = await ALCrypto.encryptToken(token, passphrase);
+
+          const finalConfig = {
+            ...cfg,
+            encryptedToken,
+          };
+
+          generatedCode = `// Generated by setup.html — safe to commit to your GitHub Pages repo.\nwindow.AL_CONFIG = ${JSON.stringify(finalConfig, null, 2)};\n`;
+          configOutput.textContent = generatedCode;
+          verifyStatus.textContent = fetched.sha
+            ? `✓ Connected! Found existing ${cfg.path} (${fetched.data.tasks.length} tasks).`
+            : `✓ Connected to ${cfg.owner}/${cfg.repo}! (${cfg.path} will be created on your first task.)`;
+          resultSection.hidden = false;
+        } catch (err) {
+          errorEl.textContent = `Setup failed: ${err.message}`;
+          errorEl.hidden = false;
+        } finally {
+          generateBtn.disabled = false;
+          generateBtn.textContent = 'Verify Connection & Generate config.js';
+        }
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        const blob = new Blob([generatedCode], { type: 'application/javascript' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'config.js';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(generatedCode);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy to Clipboard'; }, 2000);
+      });
+    })();
+  </script>
+</body>
+</html>
