@@ -4,9 +4,17 @@
   const DEMO_STORAGE_KEY = 'al-demo-tasks-v1';
   const THEME_STORAGE_KEY = 'al-color-scheme';
   const SESSION_STORAGE_KEY = 'al-unlocked-token';
+  const DEVICE_USER_KEY = 'al-device-user';
+
+  let savedDeviceUser = '';
+  try {
+    const u = localStorage.getItem(DEVICE_USER_KEY);
+    if (u === 'A' || u === 'L') savedDeviceUser = u;
+  } catch (_) {}
 
   const state = {
     isDemo: !window.AL_CONFIG,
+    deviceUser: savedDeviceUser,
     token: null,
     sha: null,
     tasks: [],
@@ -462,6 +470,7 @@
       completed: false,
       createdAt: now,
       updatedAt: now,
+      ...(state.deviceUser ? { createdBy: state.deviceUser } : {}),
     };
 
     state.tasks.unshift(task);
@@ -1000,7 +1009,12 @@
 
       const stampParts = [];
       const createdLbl = formatShortDate(task.createdAt);
-      if (createdLbl) stampParts.push(`Added ${createdLbl}`);
+      const bySuffix = task.createdBy ? ` by ${task.createdBy}` : '';
+      if (createdLbl) {
+        stampParts.push(`Added ${createdLbl}${bySuffix}`);
+      } else if (task.createdBy) {
+        stampParts.push(`Created by ${task.createdBy}`);
+      }
       const updatedLbl = formatShortDate(task.updatedAt);
       if (updatedLbl && task.updatedAt !== task.createdAt && updatedLbl !== createdLbl) {
         stampParts.push(`Updated ${updatedLbl}`);
@@ -1159,9 +1173,21 @@
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateCornerThemeButton);
 
+  function syncDeviceUserRadios() {
+    const radio = settingsDialog.querySelector(`input[name="device-user"][value="${state.deviceUser}"]`);
+    if (radio) radio.checked = true;
+  }
+
   settingsDialog.addEventListener('change', (e) => {
     if (e.target.name === 'theme') {
       applyThemeChoice(e.target.value);
+    } else if (e.target.name === 'device-user') {
+      const val = e.target.value;
+      state.deviceUser = val === 'A' || val === 'L' ? val : '';
+      try {
+        if (state.deviceUser) localStorage.setItem(DEVICE_USER_KEY, state.deviceUser);
+        else localStorage.removeItem(DEVICE_USER_KEY);
+      } catch (_) {}
     }
   });
 
@@ -1229,6 +1255,7 @@
   }
 
   syncThemeRadios();
+  syncDeviceUserRadios();
   initLockScreen();
   restoreSession();
 })();

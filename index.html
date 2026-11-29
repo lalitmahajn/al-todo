@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <button type="button" id="corner-theme-btn" class="corner-theme-btn" aria-label="Toggle color theme" title="Switch Light / Dark theme">
@@ -390,6 +390,24 @@
 
       <div class="dialog-body">
         <fieldset class="field">
+          <legend>This Device (for &ldquo;Created by&rdquo;)</legend>
+          <div class="theme-options" role="radiogroup" aria-label="Device user">
+            <label class="theme-option">
+              <input type="radio" name="device-user" value="">
+              <span>Not set</span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="device-user" value="A">
+              <span>A</span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="device-user" value="L">
+              <span>L</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
           <legend>Appearance</legend>
           <div class="theme-options" role="radiogroup" aria-label="Color scheme">
             <label class="theme-option">
@@ -430,6 +448,6 @@
   <script src="config.js"></script>
   <script src="crypto.js"></script>
   <script src="github-sync.js"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
