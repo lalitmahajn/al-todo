@@ -15,6 +15,7 @@
     tagFilter: null,
     search: '',
     sort: 'smart',
+    expandedTaskId: null,
     editingTaskId: null,
     editingSubtasks: [],
   };
@@ -469,6 +470,7 @@
 
     if (task.completed) {
       task.completedAt = now;
+      if (state.expandedTaskId === taskId) state.expandedTaskId = null;
 
       // Schedule next occurrence for recurring tasks
       if (task.recurrence && task.recurrence !== 'none') {
@@ -526,14 +528,14 @@
     taskDialog.showModal();
   }
 
-  function renderNotesLinks(notesText) {
-    editNotesLinks.replaceChildren();
-    const urls = notesText.match(/https?:\/\/[^\s]+/g);
+  function appendNotesLinks(container, notesText) {
+    container.replaceChildren();
+    const urls = (notesText || '').match(/https?:\/\/[^\s]+/g);
     if (!urls || !urls.length) {
-      editNotesLinks.hidden = true;
-      return;
+      container.hidden = true;
+      return false;
     }
-    editNotesLinks.hidden = false;
+    container.hidden = false;
     for (const url of urls) {
       const a = document.createElement('a');
       a.href = url;
@@ -541,8 +543,13 @@
       a.rel = 'noopener noreferrer';
       a.className = 'notes-link-pill';
       a.textContent = url.replace(/^https?:\/\//, '').slice(0, 36);
-      editNotesLinks.appendChild(a);
+      container.appendChild(a);
     }
+    return true;
+  }
+
+  function renderNotesLinks(notesText) {
+    appendNotesLinks(editNotesLinks, notesText);
   }
 
   editNotes.addEventListener('input', () => renderNotesLinks(editNotes.value));
@@ -721,10 +728,25 @@
     }
   }
 
+  async function toggleSubtask(taskId, subtaskId) {
+    const task = state.tasks.find((t) => t.id === taskId);
+    if (!task || !task.subtasks) return;
+    const sub = task.subtasks.find((s) => s.id === subtaskId);
+    if (!sub) return;
+    sub.done = !sub.done;
+    task.updatedAt = new Date().toISOString();
+    render();
+    await persistTasks(`Updated subtask on: ${task.title}`);
+  }
+
   function buildTaskCard(task) {
+    const isExpanded = state.expandedTaskId === task.id;
     const li = document.createElement('li');
-    li.className = `task-card ${task.completed ? 'is-done' : ''}`;
+    li.className = `task-card ${task.completed ? 'is-done' : ''} ${isExpanded ? 'is-expanded' : ''}`.trim();
     li.dataset.assignee = task.assignee || 'Both';
+
+    const mainRow = document.createElement('div');
+    mainRow.className = 'task-main';
 
     const cb = document.createElement('input');
     cb.type = 'checkbox';
@@ -733,9 +755,23 @@
     cb.setAttribute('aria-label', `Mark "${task.title}" as ${task.completed ? 'incomplete' : 'complete'}`);
     cb.addEventListener('change', () => toggleTaskComplete(task.id));
 
+    const toggleExpand = () => {
+      state.expandedTaskId = isExpanded ? null : task.id;
+      render();
+    };
+
     const content = document.createElement('div');
     content.className = 'task-content';
-    content.addEventListener('click', () => openTaskDialog(task.id));
+    content.setAttribute('role', 'button');
+    content.tabIndex = 0;
+    content.setAttribute('aria-expanded', String(isExpanded));
+    content.addEventListener('click', toggleExpand);
+    content.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleExpand();
+      }
+    });
 
     const titleRow = document.createElement('div');
     titleRow.className = 'task-title-row';
@@ -776,8 +812,114 @@
       meta.appendChild(dBadge);
     }
 
+    const chevron = document.createElement('span');
+    chevron.className = 'task-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+    chevron.textContent = '▾';
+    meta.appendChild(chevron);
+
     content.appendChild(meta);
-    li.append(cb, content);
+    mainRow.append(cb, content);
+    li.appendChild(mainRow);
+
+    if (isExpanded) {
+      const details = document.createElement('div');
+      details.className = 'task-details';
+
+      const hasExtraBadges =
+        (task.priority && task.priority !== 'normal') ||
+        (task.recurrence && task.recurrence !== 'none') ||
+        (task.tags && task.tags.length);
+
+      if (hasExtraBadges) {
+        const extraMeta = document.createElement('div');
+        extraMeta.className = 'task-details-meta';
+
+        if (task.priority === 'high') {
+          const pBadge = document.createElement('span');
+          pBadge.className = 'badge badge-high';
+          pBadge.textContent = 'High Priority';
+          extraMeta.appendChild(pBadge);
+        } else if (task.priority === 'low') {
+          const pBadge = document.createElement('span');
+          pBadge.className = 'badge';
+          pBadge.textContent = 'Low Priority';
+          extraMeta.appendChild(pBadge);
+        }
+
+        if (task.recurrence && task.recurrence !== 'none') {
+          const rBadge = document.createElement('span');
+          rBadge.className = 'badge';
+          rBadge.textContent = `↻ ${task.recurrence[0].toUpperCase()}${task.recurrence.slice(1)}`;
+          extraMeta.appendChild(rBadge);
+        }
+
+        for (const tag of task.tags || []) {
+          const tBadge = document.createElement('span');
+          tBadge.className = 'badge badge-tag';
+          tBadge.textContent = `#${tag}`;
+          extraMeta.appendChild(tBadge);
+        }
+
+        details.appendChild(extraMeta);
+      }
+
+      if (task.notes) {
+        const notesP = document.createElement('p');
+        notesP.className = 'task-notes';
+        notesP.textContent = task.notes;
+        details.appendChild(notesP);
+
+        const linksDiv = document.createElement('div');
+        linksDiv.className = 'notes-links';
+        if (appendNotesLinks(linksDiv, task.notes)) {
+          details.appendChild(linksDiv);
+        }
+      }
+
+      if (task.subtasks && task.subtasks.length) {
+        const subList = document.createElement('ul');
+        subList.className = 'task-subtasks';
+        for (const st of task.subtasks) {
+          const subLi = document.createElement('li');
+          const label = document.createElement('label');
+          label.className = `task-subtask-item ${st.done ? 'is-sub-done' : ''}`.trim();
+
+          const subCb = document.createElement('input');
+          subCb.type = 'checkbox';
+          subCb.checked = !!st.done;
+          subCb.addEventListener('change', () => toggleSubtask(task.id, st.id));
+
+          const subText = document.createElement('span');
+          subText.textContent = st.text;
+
+          label.append(subCb, subText);
+          subLi.appendChild(label);
+          subList.appendChild(subLi);
+        }
+        details.appendChild(subList);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'task-actions';
+
+      const completeBtn = document.createElement('button');
+      completeBtn.type = 'button';
+      completeBtn.className = task.completed ? 'btn btn-ghost btn-sm' : 'btn btn-primary btn-sm';
+      completeBtn.textContent = task.completed ? '↺ Reopen' : '✓ Mark Complete';
+      completeBtn.addEventListener('click', () => toggleTaskComplete(task.id));
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-ghost btn-sm';
+      editBtn.textContent = 'Edit';
+      editBtn.addEventListener('click', () => openTaskDialog(task.id));
+
+      actions.append(completeBtn, editBtn);
+      details.appendChild(actions);
+      li.appendChild(details);
+    }
+
     return li;
   }
 
