@@ -134,6 +134,36 @@
     return { text: `Due ${formatted}`, cls: '' };
   }
 
+  function formatFullDueDetail(dateStr) {
+    if (!dateStr) return null;
+    const todayDate = new Date(todayIso() + 'T12:00:00');
+    const target = new Date(dateStr + 'T12:00:00');
+    const diffDays = Math.round((target - todayDate) / 86400000);
+    const formatted = target.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    let suffix = '';
+    let cls = '';
+    if (diffDays < 0) {
+      const abs = Math.abs(diffDays);
+      suffix = `${abs} day${abs === 1 ? '' : 's'} overdue`;
+      cls = 'badge-overdue';
+    } else if (diffDays === 0) {
+      suffix = 'today';
+      cls = 'badge-today';
+    } else if (diffDays === 1) {
+      suffix = 'tomorrow';
+    } else {
+      suffix = `in ${diffDays} days`;
+    }
+    return { text: `Due ${formatted} (${suffix})`, cls };
+  }
+
+  function formatShortDate(isoStr) {
+    if (!isoStr) return '';
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
   function parseTags(raw) {
     return raw
       .split(',')
@@ -620,14 +650,20 @@
     await persistTasks(`Updated: ${task.title}`);
   });
 
-  deleteTaskBtn.addEventListener('click', async () => {
-    const task = state.tasks.find((t) => t.id === state.editingTaskId);
+  async function deleteTaskById(taskId) {
+    const task = state.tasks.find((t) => t.id === taskId);
     if (!task) return;
+    if (state.expandedTaskId === taskId) state.expandedTaskId = null;
     state.removedIds.add(task.id);
     state.tasks = state.tasks.filter((t) => t.id !== task.id);
-    taskDialog.close();
     render();
     await persistTasks(`Deleted: ${task.title}`);
+  }
+
+  deleteTaskBtn.addEventListener('click', async () => {
+    const id = state.editingTaskId;
+    taskDialog.close();
+    await deleteTaskById(id);
   });
 
   closeTaskDialogBtn.addEventListener('click', () => taskDialog.close());
@@ -839,7 +875,9 @@
       const details = document.createElement('div');
       details.className = 'task-details';
 
+      const fullDue = !task.completed ? formatFullDueDetail(task.dueDate) : null;
       const hasExtraBadges =
+        !!fullDue ||
         (task.priority && task.priority !== 'normal') ||
         (task.recurrence && task.recurrence !== 'none') ||
         (task.tags && task.tags.length);
@@ -847,6 +885,13 @@
       if (hasExtraBadges) {
         const extraMeta = document.createElement('div');
         extraMeta.className = 'task-details-meta';
+
+        if (fullDue) {
+          const dueDetailBadge = document.createElement('span');
+          dueDetailBadge.className = `badge ${fullDue.cls}`.trim();
+          dueDetailBadge.textContent = fullDue.text;
+          extraMeta.appendChild(dueDetailBadge);
+        }
 
         if (task.priority === 'high') {
           const pBadge = document.createElement('span');
@@ -891,6 +936,26 @@
       }
 
       if (task.subtasks && task.subtasks.length) {
+        const doneSub = task.subtasks.filter((s) => s.done).length;
+        const pct = Math.round((doneSub / task.subtasks.length) * 100);
+
+        const subProgress = document.createElement('div');
+        subProgress.className = 'subtask-progress';
+
+        const subLabel = document.createElement('span');
+        subLabel.textContent = `${doneSub} of ${task.subtasks.length} step${task.subtasks.length === 1 ? '' : 's'} done`;
+
+        const subTrack = document.createElement('div');
+        subTrack.className = 'subtask-progress-track';
+        subTrack.setAttribute('aria-hidden', 'true');
+        const subFill = document.createElement('div');
+        subFill.className = 'subtask-progress-fill';
+        subFill.style.width = `${pct}%`;
+        subTrack.appendChild(subFill);
+
+        subProgress.append(subLabel, subTrack);
+        details.appendChild(subProgress);
+
         const subList = document.createElement('ul');
         subList.className = 'task-subtasks';
         for (const st of task.subtasks) {
@@ -913,6 +978,31 @@
         details.appendChild(subList);
       }
 
+      if (!task.notes && !(task.tags && task.tags.length) && !(task.subtasks && task.subtasks.length)) {
+        const emptyHint = document.createElement('p');
+        emptyHint.className = 'task-empty-details';
+        emptyHint.textContent = 'No notes or subtasks yet.';
+        details.appendChild(emptyHint);
+      }
+
+      const stampParts = [];
+      const createdLbl = formatShortDate(task.createdAt);
+      if (createdLbl) stampParts.push(`Added ${createdLbl}`);
+      const updatedLbl = formatShortDate(task.updatedAt);
+      if (updatedLbl && task.updatedAt !== task.createdAt && updatedLbl !== createdLbl) {
+        stampParts.push(`Updated ${updatedLbl}`);
+      }
+      if (task.completed && task.completedAt) {
+        const doneLbl = formatShortDate(task.completedAt);
+        if (doneLbl) stampParts.push(`Completed ${doneLbl}`);
+      }
+      if (stampParts.length) {
+        const stamps = document.createElement('p');
+        stamps.className = 'task-timestamps';
+        stamps.textContent = stampParts.join(' · ');
+        details.appendChild(stamps);
+      }
+
       const actions = document.createElement('div');
       actions.className = 'task-actions';
 
@@ -922,13 +1012,27 @@
       completeBtn.textContent = task.completed ? '↺ Reopen' : '✓ Mark Complete';
       completeBtn.addEventListener('click', () => toggleTaskComplete(task.id));
 
+      const rightActions = document.createElement('div');
+      rightActions.className = 'task-actions-right';
+
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'btn btn-ghost btn-sm';
       editBtn.textContent = 'Edit';
       editBtn.addEventListener('click', () => openTaskDialog(task.id));
 
-      actions.append(completeBtn, editBtn);
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-danger-ghost btn-sm';
+      delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', () => {
+        if (confirm(`Delete "${task.title}"?`)) {
+          deleteTaskById(task.id);
+        }
+      });
+
+      rightActions.append(editBtn, delBtn);
+      actions.append(completeBtn, rightActions);
       details.appendChild(actions);
       li.appendChild(details);
     }
