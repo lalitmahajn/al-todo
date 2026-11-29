@@ -952,19 +952,121 @@ dialog::backdrop {
   z-index: 100;
 }
 
-@media (max-width: 560px) {
-  .summary-stats {
-    grid-template-columns: repeat(3, 1fr);
+@media (max-width: 640px) {
+  .app-shell {
+    padding: calc(0.85rem + env(safe-area-inset-top)) 0.85rem calc(4.5rem + env(safe-area-inset-bottom));
   }
+
+  .lock-card {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .app-header {
+    gap: 0.65rem;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Prevent iOS Safari auto-zoom on focus by keeping form controls >= 16px */
+  input[type="text"],
+  input[type="password"],
+  input[type="date"],
+  input[type="search"],
+  select,
+  textarea,
+  .search-input,
+  .sort-select {
+    font-size: 16px !important;
+  }
+
+  .btn,
+  .pill,
+  .partner-badge {
+    min-height: 40px;
+  }
+
+  .task-checkbox {
+    width: 24px;
+    height: 24px;
+    margin-top: 0.1rem;
+  }
+
+  .summary-card {
+    padding: 0.85rem 0.75rem;
+  }
+
+  .summary-stats {
+    gap: 0.25rem;
+  }
+
+  .stat-value {
+    font-size: 1.3rem;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+  }
+
   .composer-main-row {
     flex-wrap: wrap;
   }
+
   .composer-main-row input[type="text"] {
     width: 100%;
     flex: none;
   }
+
+  .composer-main-row .btn {
+    flex: 1;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.15rem;
+  }
+
+  .filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toolbar-right {
+    width: 100%;
+    min-width: 0;
+  }
+
   .search-input {
     max-width: none;
     flex: 1;
+  }
+
+  /* Native bottom-sheet feel for modal dialogs on mobile */
+  dialog.modal-dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    max-height: 92dvh;
+  }
+
+  .dialog-footer {
+    padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+  }
+
+  .toast {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    text-align: center;
   }
 }
