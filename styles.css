@@ -1,38 +1,38 @@
 :root {
   color-scheme: light dark;
 
-  --bg: light-dark(#FAF7F2, #151312);
-  --surface: light-dark(#FFFFFF, #201D1B);
-  --surface-soft: light-dark(#F3EDE4, #2A2522);
-  --border: light-dark(#E6DDD1, #38312D);
-  --text: light-dark(#2A2421, #F5EFEA);
-  --text-muted: light-dark(#766B63, #A89C94);
+  --bg: light-dark(#FFF8F6, #171114);
+  --surface: light-dark(#FFFFFF, #231A1E);
+  --surface-soft: light-dark(#FBF0F2, #2E2227);
+  --border: light-dark(#EED8DC, #422F37);
+  --text: light-dark(#2D1C21, #FBF2F4);
+  --text-muted: light-dark(#7E5F68, #B89AA3);
 
-  --accent: light-dark(#B85D43, #E09178);
-  --accent-hover: light-dark(#9E4B33, #ECAA95);
-  --accent-soft: light-dark(#F9EBE6, #3B2620);
+  --accent: light-dark(#C2435D, #EB7A92);
+  --accent-hover: light-dark(#A8344C, #F396AA);
+  --accent-soft: light-dark(#FCEBEF, #3F212B);
 
-  --color-a: light-dark(#C45D44, #E58E76);
-  --color-a-bg: light-dark(#FBECE7, #3A2520);
-  --color-l: light-dark(#447563, #7FB39F);
-  --color-l-bg: light-dark(#E8F2EE, #20332C);
-  --color-both: light-dark(#A87C2D, #D9B05B);
-  --color-both-bg: light-dark(#FBF3E2, #382F1D);
+  --color-a: light-dark(#C2435D, #EB7A92);
+  --color-a-bg: light-dark(#FDECEF, #3E222A);
+  --color-l: light-dark(#7C5295, #B892D6);
+  --color-l-bg: light-dark(#F3ECF8, #30223A);
+  --color-both: light-dark(#C28840, #E6B86A);
+  --color-both-bg: light-dark(#FDF4E7, #3A2E1E);
 
-  --danger: light-dark(#C23B3B, #EB7373);
-  --danger-bg: light-dark(#FDECEC, #3A2020);
-  --warn: light-dark(#B86E14, #E3A14D);
-  --warn-bg: light-dark(#FEF4E4, #382B19);
-  --done: light-dark(#4A7C59, #7BB08A);
+  --danger: light-dark(#C23B4B, #F07584);
+  --danger-bg: light-dark(#FDECEE, #3E2025);
+  --warn: light-dark(#BA7120, #E8A658);
+  --warn-bg: light-dark(#FEF4E6, #3B2B1B);
+  --done: light-dark(#4E8465, #7FC09A);
 
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --shadow-sm: light-dark(0 2px 8px rgba(42, 36, 33, 0.05), 0 2px 10px rgba(0, 0, 0, 0.25));
-  --shadow-md: light-dark(0 12px 32px rgba(42, 36, 33, 0.08), 0 12px 32px rgba(0, 0, 0, 0.45));
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-sm: light-dark(0 3px 12px rgba(194, 67, 93, 0.06), 0 3px 12px rgba(0, 0, 0, 0.3));
+  --shadow-md: light-dark(0 14px 36px rgba(194, 67, 93, 0.12), 0 14px 36px rgba(0, 0, 0, 0.5));
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -50,7 +50,10 @@
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: var(--bg);
+  background:
+    radial-gradient(circle at 10% 8%, var(--accent-soft) 0%, transparent 38%),
+    radial-gradient(circle at 92% 18%, var(--color-l-bg) 0%, transparent 36%),
+    var(--bg);
   color: var(--text);
   accent-color: var(--accent);
   line-height: 1.5;
@@ -122,6 +125,23 @@ a:hover {
 
 .ring-l {
   stroke: var(--color-l);
+}
+
+.crest-heart {
+  fill: var(--accent);
+  transform-origin: 60px 31px;
+  animation: gentlePulse 2.6s ease-in-out infinite;
+}
+
+@keyframes gentlePulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.14); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crest-heart {
+    animation: none;
+  }
 }
 
 .crest-letters {
