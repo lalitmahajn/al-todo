@@ -4,6 +4,7 @@
   const DEMO_STORAGE_KEY = 'al-demo-tasks-v1';
   const WHO_STORAGE_KEY = 'al-active-partner';
   const THEME_STORAGE_KEY = 'al-color-scheme';
+  const SESSION_STORAGE_KEY = 'al-unlocked-token';
 
   const state = {
     isDemo: !window.AL_CONFIG,
@@ -328,6 +329,7 @@
 
     if (state.isDemo) {
       state.tasks = loadDemoTasks();
+      try { localStorage.setItem(SESSION_STORAGE_KEY, 'demo'); } catch (_) {}
       enterApp();
       return;
     }
@@ -345,6 +347,7 @@
       state.sha = res.sha;
       state.tasks = res.data.tasks;
       state.removedIds.clear();
+      try { localStorage.setItem(SESSION_STORAGE_KEY, token); } catch (_) {}
       passphraseInput.value = '';
       enterApp();
     } catch (err) {
@@ -391,6 +394,7 @@
     state.token = null;
     state.sha = null;
     state.tasks = [];
+    try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
     appShell.hidden = true;
     lockScreen.hidden = false;
     passphraseInput.value = '';
@@ -952,6 +956,39 @@
   }
 
   // ==================== INIT ====================
+  async function restoreSession() {
+    let savedToken = null;
+    try {
+      savedToken = localStorage.getItem(SESSION_STORAGE_KEY);
+    } catch (_) {}
+    if (!savedToken) return;
+
+    if (state.isDemo && savedToken === 'demo') {
+      state.tasks = loadDemoTasks();
+      enterApp();
+      return;
+    }
+
+    if (!state.isDemo && savedToken && savedToken !== 'demo') {
+      try {
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = 'Restoring…';
+        const res = await GitHubSync.fetchTodos(window.AL_CONFIG, savedToken);
+        state.token = savedToken;
+        state.sha = res.sha;
+        state.tasks = res.data.tasks;
+        state.removedIds.clear();
+        enterApp();
+      } catch (_) {
+        try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+      } finally {
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = 'Unlock Our List';
+      }
+    }
+  }
+
   syncThemeRadios();
   initLockScreen();
+  restoreSession();
 })();
