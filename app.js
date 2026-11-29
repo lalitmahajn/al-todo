@@ -408,6 +408,8 @@
     await refreshFromGitHub();
   });
 
+  syncStatus.addEventListener('click', refreshFromGitHub);
+
   // ==================== VIEW NAVIGATION & TASK OPERATIONS ====================
   function switchView(view) {
     const isAdd = view === 'add';

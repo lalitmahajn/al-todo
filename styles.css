@@ -495,7 +495,9 @@ textarea:focus {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1.15rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
   padding-right: 0;
 }
 
@@ -503,6 +505,7 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .mini-crest {
@@ -518,20 +521,48 @@ textarea:focus {
   font-size: 1.65rem;
   font-weight: 700;
   margin: 0;
-  line-height: 1.1;
+  line-height: 1.05;
 }
 
-.app-subtitle {
-  margin: 0;
-  font-size: 0.8rem;
+.app-subtitle,
+.sync-status-btn {
+  margin: 0.12rem 0 0;
+  font-size: 0.76rem;
+  font-weight: 500;
   color: var(--text-muted);
+}
+
+.sync-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.sync-status-btn::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--done);
+  flex-shrink: 0;
+}
+
+.sync-status-btn:hover {
+  color: var(--accent);
 }
 
 .header-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.45rem;
+  flex-shrink: 0;
 }
 
 .partner-badge {
@@ -635,16 +666,22 @@ textarea:focus {
 
 .greeting-text {
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: clamp(1.22rem, 4.5vw, 1.45rem);
   font-weight: 700;
   color: var(--text);
   letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 .summary-strip-text {
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--text-muted);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .search-drawer {
