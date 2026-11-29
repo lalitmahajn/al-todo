@@ -2,7 +2,6 @@
   'use strict';
 
   const DEMO_STORAGE_KEY = 'al-demo-tasks-v1';
-  const WHO_STORAGE_KEY = 'al-active-partner';
   const THEME_STORAGE_KEY = 'al-color-scheme';
   const SESSION_STORAGE_KEY = 'al-unlocked-token';
 
@@ -10,7 +9,6 @@
     isDemo: !window.AL_CONFIG,
     token: null,
     sha: null,
-    partner: loadSavedPartner(),
     tasks: [],
     removedIds: new Set(),
     filter: 'all',
@@ -35,8 +33,6 @@
   const unlockBtn = $('unlock-btn');
 
   const syncStatus = $('sync-status');
-  const switchPartnerBtn = $('switch-partner-btn');
-  const activeAvatar = $('active-avatar');
   const greetingText = $('greeting-text');
   const headerThemeBtn = $('header-theme-btn');
   const syncBtn = $('sync-btn');
@@ -102,22 +98,6 @@
   let toastTimer = null;
 
   // ==================== UTILITIES ====================
-  function loadSavedPartner() {
-    try {
-      const val = localStorage.getItem(WHO_STORAGE_KEY);
-      return val === 'L' ? 'L' : 'A';
-    } catch (_) {
-      return 'A';
-    }
-  }
-
-  function savePartner(who) {
-    state.partner = who;
-    try {
-      localStorage.setItem(WHO_STORAGE_KEY, who);
-    } catch (_) {}
-  }
-
   function uid() {
     if (crypto.randomUUID) return crypto.randomUUID();
     return 't-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
@@ -300,9 +280,6 @@
 
   // ==================== LOCK / UNLOCK ====================
   function initLockScreen() {
-    const radio = unlockForm.querySelector(`input[name="who"][value="${state.partner}"]`);
-    if (radio) radio.checked = true;
-
     if (state.isDemo) {
       demoNotice.hidden = false;
       passphraseGroup.hidden = true;
@@ -325,8 +302,6 @@
   unlockForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     unlockError.hidden = true;
-    const selectedWho = unlockForm.querySelector('input[name="who"]:checked')?.value || 'A';
-    savePartner(selectedWho);
 
     if (state.isDemo) {
       state.tasks = loadDemoTasks();
@@ -374,28 +349,15 @@
     } else {
       updateSyncStatus('Preview Mode (local)');
     }
-    updatePartnerUI();
+    if (greetingText) greetingText.textContent = getGreeting();
     render();
   }
 
   function getGreeting() {
     const h = new Date().getHours();
     const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-    return `${part}, ${state.partner} ♡`;
+    return `${part}, A & L ♡`;
   }
-
-  function updatePartnerUI() {
-    activeAvatar.textContent = state.partner;
-    activeAvatar.className = `avatar ${state.partner === 'A' ? 'avatar-a' : 'avatar-l'}`;
-    if (greetingText) greetingText.textContent = getGreeting();
-  }
-
-  switchPartnerBtn.addEventListener('click', () => {
-    const next = state.partner === 'A' ? 'L' : 'A';
-    savePartner(next);
-    updatePartnerUI();
-    showToast(`Switched to ${next}`);
-  });
 
   lockBtn.addEventListener('click', () => {
     state.token = null;
@@ -465,7 +427,6 @@
       completed: false,
       createdAt: now,
       updatedAt: now,
-      createdBy: state.partner,
     };
 
     state.tasks.unshift(task);
@@ -486,7 +447,7 @@
       showToast('Added to Our List ♡');
     }
 
-    await persistTasks(`${state.partner} added: ${title}`);
+    await persistTasks(`Added: ${title}`);
   }
 
   addTaskForm.addEventListener('submit', async (e) => {
@@ -508,7 +469,6 @@
 
     if (task.completed) {
       task.completedAt = now;
-      task.completedBy = state.partner;
 
       // Schedule next occurrence for recurring tasks
       if (task.recurrence && task.recurrence !== 'none') {
@@ -518,7 +478,6 @@
           dueDate: addRecurrence(task.dueDate || todayIso(), task.recurrence),
           completed: false,
           completedAt: undefined,
-          completedBy: undefined,
           createdAt: now,
           updatedAt: now,
           subtasks: (task.subtasks || []).map((st) => ({ ...st, id: uid(), done: false })),
@@ -528,12 +487,11 @@
       }
     } else {
       task.completedAt = undefined;
-      task.completedBy = undefined;
     }
 
     render();
     await persistTasks(
-      `${state.partner} ${task.completed ? 'completed' : 'reopened'}: ${task.title}`
+      `${task.completed ? 'Completed' : 'Reopened'}: ${task.title}`
     );
   }
 
@@ -545,7 +503,7 @@
     for (const t of completed) state.removedIds.add(t.id);
     state.tasks = state.tasks.filter((t) => !t.completed);
     render();
-    await persistTasks(`${state.partner} cleared ${completed.length} completed tasks`);
+    await persistTasks(`Cleared ${completed.length} completed tasks`);
   });
 
   // ==================== EDIT DIALOG ====================
@@ -651,7 +609,7 @@
 
     taskDialog.close();
     render();
-    await persistTasks(`${state.partner} updated: ${task.title}`);
+    await persistTasks(`Updated: ${task.title}`);
   });
 
   deleteTaskBtn.addEventListener('click', async () => {
@@ -661,7 +619,7 @@
     state.tasks = state.tasks.filter((t) => t.id !== task.id);
     taskDialog.close();
     render();
-    await persistTasks(`${state.partner} deleted: ${task.title}`);
+    await persistTasks(`Deleted: ${task.title}`);
   });
 
   closeTaskDialogBtn.addEventListener('click', () => taskDialog.close());
@@ -816,13 +774,6 @@
       dBadge.className = 'badge';
       dBadge.textContent = '•••';
       meta.appendChild(dBadge);
-    }
-
-    if (task.completed && task.completedBy) {
-      const cBadge = document.createElement('span');
-      cBadge.className = 'badge';
-      cBadge.textContent = `Done by ${task.completedBy}`;
-      meta.appendChild(cBadge);
     }
 
     content.appendChild(meta);
