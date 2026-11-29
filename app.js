@@ -729,7 +729,7 @@
   function renderSummary() {
     const open = state.tasks.filter((t) => !t.completed);
     const done = state.tasks.filter((t) => t.completed);
-    $('summary-text').textContent = `${open.length} to do · ${done.length} done ♡`;
+    $('summary-text').textContent = `${open.length} to do · ${done.length} done`;
 
     const total = state.tasks.length;
     const pct = total ? Math.round((done.length / total) * 100) : 0;

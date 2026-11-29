@@ -117,7 +117,7 @@
       <div class="header-actions">
         <button type="button" id="switch-partner-btn" class="partner-badge" title="Tap to switch between A and L">
           <span class="avatar" id="active-avatar">A</span>
-          <span class="partner-switch-hint">Switch</span>
+          <span class="partner-switch-hint">⇄</span>
         </button>
 
         <button type="button" id="header-theme-btn" class="icon-circle-btn" aria-label="Toggle color theme" title="Switch Light / Dark theme">
@@ -195,9 +195,14 @@
         <details id="completed-section" class="completed-section">
           <summary class="completed-summary">
             <span>Completed Together (<span id="completed-count">0</span>)</span>
-            <button type="button" id="clear-completed-btn" class="btn btn-text-danger">Clear Completed</button>
+            <span class="completed-chevron" aria-hidden="true">▾</span>
           </summary>
-          <ul id="completed-list" class="task-list completed-list"></ul>
+          <div class="completed-body">
+            <ul id="completed-list" class="task-list completed-list"></ul>
+            <div class="completed-footer">
+              <button type="button" id="clear-completed-btn" class="btn btn-text-danger">Clear Completed</button>
+            </div>
+          </div>
         </details>
 
         <!-- FLOATING QUICK ADD -->
