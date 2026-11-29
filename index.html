@@ -117,81 +117,50 @@
       <div class="header-actions">
         <button type="button" id="switch-partner-btn" class="partner-badge" title="Switch between A and L">
           <span class="avatar" id="active-avatar">A</span>
-          <span id="active-partner-label">Signed in as A</span>
+          <span id="active-partner-label">A</span>
         </button>
 
-        <button type="button" id="sync-btn" class="btn btn-ghost" title="Refresh from GitHub">
-          ↻ Sync
-        </button>
-
-        <button type="button" id="settings-btn" class="btn btn-ghost" command="show-modal" commandfor="settings-dialog" title="Settings &amp; Theme">
+        <button type="button" id="settings-btn" class="btn btn-ghost" command="show-modal" commandfor="settings-dialog" title="Settings, Sync &amp; Lock">
           ⚙
-        </button>
-
-        <button type="button" id="lock-btn" class="btn btn-ghost" title="Lock app">
-          Lock
         </button>
       </div>
     </header>
 
     <div id="app-demo-banner" class="app-demo-banner" hidden>
-      <span><strong>Preview Mode</strong> — changes save to this browser only.</span>
-      <a href="setup.html">Connect your private GitHub repo →</a>
+      <span><strong>Preview Mode</strong> — local browser storage only.</span>
+      <a href="setup.html">Connect GitHub →</a>
     </div>
 
     <main class="app-main">
-      <!-- SCREEN SWITCHER -->
-      <nav class="view-tabs" aria-label="App views">
-        <button type="button" id="tab-list" class="view-tab active" aria-current="page">
-          ♡ Our List
-        </button>
-        <button type="button" id="tab-add" class="view-tab">
-          + Add To-Do
-        </button>
-      </nav>
-
       <!-- VIEW 1: LIST VIEW -->
       <div id="view-list" class="view-panel">
-        <!-- COUPLE PROGRESS SUMMARY -->
-        <section class="summary-card" aria-label="Couple progress">
-          <div class="summary-stats">
-            <div class="stat">
-              <span class="stat-value" id="stat-open">0</span>
-              <span class="stat-label">To Do</span>
-            </div>
-            <div class="stat">
-              <span class="stat-value stat-a" id="stat-a">0</span>
-              <span class="stat-label">For A</span>
-            </div>
-            <div class="stat">
-              <span class="stat-value stat-l" id="stat-l">0</span>
-              <span class="stat-label">For L</span>
-            </div>
-            <div class="stat">
-              <span class="stat-value stat-both" id="stat-both">0</span>
-              <span class="stat-label">Together</span>
-            </div>
-            <div class="stat">
-              <span class="stat-value stat-done" id="stat-done">0</span>
-              <span class="stat-label">Done</span>
-            </div>
+        <!-- SLIM COUPLE PROGRESS STRIP -->
+        <section class="summary-strip" aria-label="Couple progress">
+          <div class="summary-strip-row">
+            <span class="summary-strip-text" id="summary-text">0 to do · 0 done ♡</span>
           </div>
           <div class="progress-track" aria-hidden="true">
             <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
           </div>
         </section>
 
-        <!-- FILTERS & SEARCH -->
-        <section class="toolbar" aria-label="Filter and sort tasks">
+        <!-- CLEAN TOOLBAR -->
+        <section class="toolbar" aria-label="Filter tasks">
           <div class="filter-pills" id="assignee-filters" role="group" aria-label="Filter by person">
             <button type="button" class="pill active" data-filter="all">All</button>
             <button type="button" class="pill" data-filter="A">A</button>
             <button type="button" class="pill" data-filter="L">L</button>
             <button type="button" class="pill" data-filter="Both">A &amp; L</button>
-            <button type="button" class="pill" data-filter="due">Due / Overdue</button>
           </div>
 
-          <div class="toolbar-right">
+          <button type="button" id="toggle-search-btn" class="pill" aria-expanded="false" aria-controls="search-drawer" title="Search, sort &amp; tags">
+            🔍 Filter
+          </button>
+        </section>
+
+        <!-- COLLAPSIBLE SEARCH / SORT / TAG DRAWER -->
+        <section id="search-drawer" class="search-drawer" hidden aria-label="Search and sort">
+          <div class="search-drawer-row">
             <input type="search" id="search-input" class="search-input" placeholder="Search tasks…" aria-label="Search tasks">
             <select id="sort-select" class="sort-select" aria-label="Sort tasks">
               <option value="smart">Smart Sort</option>
@@ -199,10 +168,10 @@
               <option value="priority">Priority</option>
               <option value="newest">Newest</option>
             </select>
+            <button type="button" class="pill" id="due-filter-btn" data-filter="due">Due / Overdue</button>
           </div>
+          <div id="tag-filters" class="tag-filters" hidden aria-label="Filter by tag"></div>
         </section>
-
-        <div id="tag-filters" class="tag-filters" hidden aria-label="Filter by tag"></div>
 
         <!-- ACTIVE TASK LIST -->
         <section class="task-list-section" aria-label="Active tasks">
@@ -226,7 +195,7 @@
           <ul id="completed-list" class="task-list completed-list"></ul>
         </details>
 
-        <!-- FLOATING QUICK ADD FOR MOBILE/DESKTOP -->
+        <!-- FLOATING QUICK ADD -->
         <button type="button" id="fab-add-btn" class="fab-add" aria-label="Add new to-do" title="Add new to-do">
           +
         </button>
@@ -236,10 +205,10 @@
       <section id="view-add" class="view-panel add-screen-card" aria-labelledby="add-screen-title" hidden>
         <div class="add-screen-header">
           <div>
-            <h2 id="add-screen-title" class="add-screen-title">Add Something Together ♡</h2>
-            <p class="hint-text">Create a task for A, L, or both of you.</p>
+            <h2 id="add-screen-title" class="add-screen-title">Add Together ♡</h2>
+            <p class="hint-text">Quickly add a task for A, L, or both.</p>
           </div>
-          <button type="button" id="back-to-list-btn" class="btn btn-ghost">← Back to List</button>
+          <button type="button" id="back-to-list-btn" class="btn btn-ghost">← Back</button>
         </div>
 
         <form id="add-task-form" class="composer-form add-screen-form">
@@ -254,55 +223,71 @@
             >
           </div>
 
-          <div class="details-grid">
-            <div class="field">
-              <label for="new-assignee">Assigned To</label>
-              <select id="new-assignee">
-                <option value="Both">A &amp; L (Together)</option>
-                <option value="A">A</option>
-                <option value="L">L</option>
-              </select>
-            </div>
+          <div class="add-quick-row">
+            <fieldset class="field" style="border:none;padding:0;margin:0;">
+              <legend>Who?</legend>
+              <div class="assignee-pills" role="radiogroup" aria-label="Assigned to">
+                <label class="assignee-pill">
+                  <input type="radio" name="new-assignee" value="Both" checked>
+                  <span>A &amp; L</span>
+                </label>
+                <label class="assignee-pill">
+                  <input type="radio" name="new-assignee" value="A">
+                  <span>A</span>
+                </label>
+                <label class="assignee-pill">
+                  <input type="radio" name="new-assignee" value="L">
+                  <span>L</span>
+                </label>
+              </div>
+            </fieldset>
 
             <div class="field">
               <label for="new-due">Due Date</label>
               <input type="date" id="new-due">
             </div>
+          </div>
 
-            <div class="field">
-              <label for="new-priority">Priority</label>
-              <select id="new-priority">
-                <option value="normal">Normal</option>
-                <option value="high">High</option>
-                <option value="low">Low</option>
-              </select>
+          <details id="add-more-options" class="more-options">
+            <summary class="more-options-summary">+ More options (priority, repeat, tags, notes, subtasks)</summary>
+            <div class="more-options-body">
+              <div class="details-grid">
+                <div class="field">
+                  <label for="new-priority">Priority</label>
+                  <select id="new-priority">
+                    <option value="normal">Normal</option>
+                    <option value="high">High</option>
+                    <option value="low">Low</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="new-recur">Repeat</label>
+                  <select id="new-recur">
+                    <option value="none">Does not repeat</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="new-tags">Tags (comma-separated)</label>
+                <input type="text" id="new-tags" placeholder="home, paperwork, honeymoon, groceries">
+              </div>
+
+              <div class="field">
+                <label for="new-notes">Notes or Links</label>
+                <textarea id="new-notes" rows="2" placeholder="Any details, confirmation numbers, or URLs…"></textarea>
+              </div>
+
+              <div class="field">
+                <label for="new-subtasks">Subtasks (one per line)</label>
+                <textarea id="new-subtasks" rows="2" placeholder="Step 1&#10;Step 2"></textarea>
+              </div>
             </div>
-
-            <div class="field">
-              <label for="new-recur">Repeat</label>
-              <select id="new-recur">
-                <option value="none">Does not repeat</option>
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="new-tags">Tags (comma-separated)</label>
-            <input type="text" id="new-tags" placeholder="home, paperwork, honeymoon, groceries">
-          </div>
-
-          <div class="field">
-            <label for="new-notes">Notes or Links</label>
-            <textarea id="new-notes" rows="3" placeholder="Any details, confirmation numbers, or URLs…"></textarea>
-          </div>
-
-          <div class="field">
-            <label for="new-subtasks">Subtasks (one per line)</label>
-            <textarea id="new-subtasks" rows="3" placeholder="Step 1&#10;Step 2"></textarea>
-          </div>
+          </details>
 
           <div class="add-screen-actions">
             <button type="button" id="cancel-add-btn" class="btn btn-ghost">Cancel</button>
@@ -424,9 +409,13 @@
         </fieldset>
 
         <div class="field">
-          <label>Sync &amp; Storage</label>
+          <label>Sync &amp; Account</label>
           <p class="hint-text" id="settings-repo-info">Running in Demo Mode (browser storage only).</p>
-          <a href="setup.html" class="btn btn-ghost">Open GitHub Setup Wizard</a>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.25rem;">
+            <button type="button" id="sync-btn" class="btn btn-ghost">↻ Sync Now</button>
+            <button type="button" id="lock-btn" class="btn btn-danger-ghost">Lock App</button>
+            <a href="setup.html" class="btn btn-ghost">GitHub Setup</a>
+          </div>
         </div>
       </div>
 

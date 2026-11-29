@@ -42,8 +42,6 @@
   const settingsBtn = $('settings-btn');
   const lockBtn = $('lock-btn');
 
-  const tabList = $('tab-list');
-  const tabAdd = $('tab-add');
   const viewList = $('view-list');
   const viewAdd = $('view-add');
   const fabAddBtn = $('fab-add-btn');
@@ -51,10 +49,13 @@
   const backToListBtn = $('back-to-list-btn');
   const cancelAddBtn = $('cancel-add-btn');
   const saveAnotherBtn = $('save-another-btn');
+  const toggleSearchBtn = $('toggle-search-btn');
+  const searchDrawer = $('search-drawer');
+  const dueFilterBtn = $('due-filter-btn');
 
   const addTaskForm = $('add-task-form');
   const newTitle = $('new-title');
-  const newAssignee = $('new-assignee');
+  const newDue = $('new-due');
   const newDue = $('new-due');
   const newPriority = $('new-priority');
   const newRecur = $('new-recur');
@@ -380,7 +381,7 @@
   function updatePartnerUI() {
     activeAvatar.textContent = state.partner;
     activeAvatar.className = `avatar ${state.partner === 'A' ? 'avatar-a' : 'avatar-l'}`;
-    activePartnerLabel.textContent = `Signed in as ${state.partner}`;
+    activePartnerLabel.textContent = state.partner;
   }
 
   switchPartnerBtn.addEventListener('click', () => {
@@ -395,34 +396,40 @@
     state.sha = null;
     state.tasks = [];
     try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (_) {}
+    settingsDialog.close();
     appShell.hidden = true;
     lockScreen.hidden = false;
     passphraseInput.value = '';
   });
 
-  syncBtn.addEventListener('click', refreshFromGitHub);
+  syncBtn.addEventListener('click', async () => {
+    settingsDialog.close();
+    await refreshFromGitHub();
+  });
 
   // ==================== VIEW NAVIGATION & TASK OPERATIONS ====================
   function switchView(view) {
     const isAdd = view === 'add';
     viewList.hidden = isAdd;
     viewAdd.hidden = !isAdd;
-    tabList.classList.toggle('active', !isAdd);
-    tabAdd.classList.toggle('active', isAdd);
-    tabList.setAttribute('aria-current', isAdd ? 'false' : 'page');
-    tabAdd.setAttribute('aria-current', isAdd ? 'page' : 'false');
     if (isAdd) {
       newTitle.focus();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  tabList.addEventListener('click', () => switchView('list'));
-  tabAdd.addEventListener('click', () => switchView('add'));
   fabAddBtn.addEventListener('click', () => switchView('add'));
   emptyAddBtn.addEventListener('click', () => switchView('add'));
   backToListBtn.addEventListener('click', () => switchView('list'));
   cancelAddBtn.addEventListener('click', () => switchView('list'));
+
+  toggleSearchBtn.addEventListener('click', () => {
+    const open = !searchDrawer.hidden;
+    searchDrawer.hidden = open;
+    toggleSearchBtn.setAttribute('aria-expanded', String(!open));
+    toggleSearchBtn.classList.toggle('active', !open);
+    if (!open) searchInput.focus();
+  });
 
   async function createTaskFromForm(stayOnAddScreen) {
     const title = newTitle.value.trim();
@@ -431,6 +438,7 @@
       return;
     }
 
+    const assignee = addTaskForm.querySelector('input[name="new-assignee"]:checked')?.value || 'Both';
     const subtasks = newSubtasks.value
       .split('\n')
       .map((s) => s.trim())
@@ -441,7 +449,7 @@
     const task = {
       id: uid(),
       title,
-      assignee: newAssignee.value,
+      assignee,
       dueDate: newDue.value || '',
       priority: newPriority.value,
       recurrence: newRecur.value,
@@ -654,14 +662,23 @@
   cancelTaskDialogBtn.addEventListener('click', () => taskDialog.close());
 
   // ==================== FILTERING & RENDERING ====================
+  function setActiveFilter(filter) {
+    state.filter = filter;
+    assigneeFilters.querySelectorAll('.pill').forEach((p) => {
+      p.classList.toggle('active', p.dataset.filter === filter);
+    });
+    dueFilterBtn.classList.toggle('active', filter === 'due');
+    render();
+  }
+
   assigneeFilters.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-filter]');
     if (!btn) return;
-    state.filter = btn.dataset.filter;
-    assigneeFilters.querySelectorAll('.pill').forEach((p) => {
-      p.classList.toggle('active', p === btn);
-    });
-    render();
+    setActiveFilter(btn.dataset.filter);
+  });
+
+  dueFilterBtn.addEventListener('click', () => {
+    setActiveFilter(state.filter === 'due' ? 'all' : 'due');
   });
 
   searchInput.addEventListener('input', () => {
@@ -706,11 +723,7 @@
   function renderSummary() {
     const open = state.tasks.filter((t) => !t.completed);
     const done = state.tasks.filter((t) => t.completed);
-    $('stat-open').textContent = open.length;
-    $('stat-a').textContent = open.filter((t) => t.assignee === 'A').length;
-    $('stat-l').textContent = open.filter((t) => t.assignee === 'L').length;
-    $('stat-both').textContent = open.filter((t) => t.assignee === 'Both').length;
-    $('stat-done').textContent = done.length;
+    $('summary-text').textContent = `${open.length} to do · ${done.length} done ♡`;
 
     const total = state.tasks.length;
     const pct = total ? Math.round((done.length / total) * 100) : 0;
@@ -769,13 +782,6 @@
     titleRow.appendChild(title);
     content.appendChild(titleRow);
 
-    if (task.notes) {
-      const notes = document.createElement('p');
-      notes.className = 'task-notes-preview';
-      notes.textContent = task.notes;
-      content.appendChild(notes);
-    }
-
     const meta = document.createElement('div');
     meta.className = 'task-meta';
 
@@ -793,38 +799,17 @@
       meta.appendChild(dueBadge);
     }
 
-    if (task.priority === 'high' && !task.completed) {
-      const pBadge = document.createElement('span');
-      pBadge.className = 'badge badge-high';
-      pBadge.textContent = 'High';
-      meta.appendChild(pBadge);
-    } else if (task.priority === 'low' && !task.completed) {
-      const pBadge = document.createElement('span');
-      pBadge.className = 'badge';
-      pBadge.textContent = 'Low';
-      meta.appendChild(pBadge);
-    }
-
-    if (task.recurrence && task.recurrence !== 'none') {
-      const rBadge = document.createElement('span');
-      rBadge.className = 'badge';
-      rBadge.textContent = `↻ ${task.recurrence}`;
-      meta.appendChild(rBadge);
-    }
-
     if (task.subtasks && task.subtasks.length) {
       const doneSub = task.subtasks.filter((s) => s.done).length;
       const sBadge = document.createElement('span');
       sBadge.className = 'badge';
       sBadge.textContent = `☑ ${doneSub}/${task.subtasks.length}`;
       meta.appendChild(sBadge);
-    }
-
-    for (const tag of task.tags || []) {
-      const tBadge = document.createElement('span');
-      tBadge.className = 'badge badge-tag';
-      tBadge.textContent = `#${tag}`;
-      meta.appendChild(tBadge);
+    } else if (task.notes || (task.tags && task.tags.length)) {
+      const dBadge = document.createElement('span');
+      dBadge.className = 'badge';
+      dBadge.textContent = '•••';
+      meta.appendChild(dBadge);
     }
 
     if (task.completed && task.completedBy) {
