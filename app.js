@@ -41,10 +41,18 @@
   const settingsBtn = $('settings-btn');
   const lockBtn = $('lock-btn');
 
+  const tabList = $('tab-list');
+  const tabAdd = $('tab-add');
+  const viewList = $('view-list');
+  const viewAdd = $('view-add');
+  const fabAddBtn = $('fab-add-btn');
+  const emptyAddBtn = $('empty-add-btn');
+  const backToListBtn = $('back-to-list-btn');
+  const cancelAddBtn = $('cancel-add-btn');
+  const saveAnotherBtn = $('save-another-btn');
+
   const addTaskForm = $('add-task-form');
   const newTitle = $('new-title');
-  const toggleDetailsBtn = $('toggle-details-btn');
-  const composerDetails = $('composer-details');
   const newAssignee = $('new-assignee');
   const newDue = $('new-due');
   const newPriority = $('new-priority');
@@ -390,17 +398,34 @@
 
   syncBtn.addEventListener('click', refreshFromGitHub);
 
-  // ==================== TASK OPERATIONS ====================
-  toggleDetailsBtn.addEventListener('click', () => {
-    const expanded = toggleDetailsBtn.getAttribute('aria-expanded') === 'true';
-    toggleDetailsBtn.setAttribute('aria-expanded', String(!expanded));
-    composerDetails.hidden = expanded;
-  });
+  // ==================== VIEW NAVIGATION & TASK OPERATIONS ====================
+  function switchView(view) {
+    const isAdd = view === 'add';
+    viewList.hidden = isAdd;
+    viewAdd.hidden = !isAdd;
+    tabList.classList.toggle('active', !isAdd);
+    tabAdd.classList.toggle('active', isAdd);
+    tabList.setAttribute('aria-current', isAdd ? 'false' : 'page');
+    tabAdd.setAttribute('aria-current', isAdd ? 'page' : 'false');
+    if (isAdd) {
+      newTitle.focus();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
-  addTaskForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  tabList.addEventListener('click', () => switchView('list'));
+  tabAdd.addEventListener('click', () => switchView('add'));
+  fabAddBtn.addEventListener('click', () => switchView('add'));
+  emptyAddBtn.addEventListener('click', () => switchView('add'));
+  backToListBtn.addEventListener('click', () => switchView('list'));
+  cancelAddBtn.addEventListener('click', () => switchView('list'));
+
+  async function createTaskFromForm(stayOnAddScreen) {
     const title = newTitle.value.trim();
-    if (!title) return;
+    if (!title) {
+      newTitle.reportValidity();
+      return;
+    }
 
     const subtasks = newSubtasks.value
       .split('\n')
@@ -434,7 +459,25 @@
     newPriority.value = 'normal';
     newRecur.value = 'none';
     render();
+
+    if (stayOnAddScreen) {
+      showToast('Added! Ready for the next one ♡');
+      newTitle.focus();
+    } else {
+      switchView('list');
+      showToast('Added to Our List ♡');
+    }
+
     await persistTasks(`${state.partner} added: ${title}`);
+  }
+
+  addTaskForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await createTaskFromForm(false);
+  });
+
+  saveAnotherBtn.addEventListener('click', async () => {
+    await createTaskFromForm(true);
   });
 
   async function toggleTaskComplete(taskId) {

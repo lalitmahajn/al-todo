@@ -129,147 +129,179 @@
     </div>
 
     <main class="app-main">
-      <!-- COUPLE PROGRESS SUMMARY -->
-      <section class="summary-card" aria-label="Couple progress">
-        <div class="summary-stats">
-          <div class="stat">
-            <span class="stat-value" id="stat-open">0</span>
-            <span class="stat-label">To Do</span>
-          </div>
-          <div class="stat">
-            <span class="stat-value stat-a" id="stat-a">0</span>
-            <span class="stat-label">For A</span>
-          </div>
-          <div class="stat">
-            <span class="stat-value stat-l" id="stat-l">0</span>
-            <span class="stat-label">For L</span>
-          </div>
-          <div class="stat">
-            <span class="stat-value stat-both" id="stat-both">0</span>
-            <span class="stat-label">Together</span>
-          </div>
-          <div class="stat">
-            <span class="stat-value stat-done" id="stat-done">0</span>
-            <span class="stat-label">Done</span>
-          </div>
-        </div>
-        <div class="progress-track" aria-hidden="true">
-          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
-        </div>
-      </section>
+      <!-- SCREEN SWITCHER -->
+      <nav class="view-tabs" aria-label="App views">
+        <button type="button" id="tab-list" class="view-tab active" aria-current="page">
+          ♡ Our List
+        </button>
+        <button type="button" id="tab-add" class="view-tab">
+          + Add To-Do
+        </button>
+      </nav>
 
-      <!-- QUICK ADD COMPOSER -->
-      <section class="composer-card" aria-label="Add a new task">
-        <form id="add-task-form" class="composer-form">
-          <div class="composer-main-row">
+      <!-- VIEW 1: LIST VIEW -->
+      <div id="view-list" class="view-panel">
+        <!-- COUPLE PROGRESS SUMMARY -->
+        <section class="summary-card" aria-label="Couple progress">
+          <div class="summary-stats">
+            <div class="stat">
+              <span class="stat-value" id="stat-open">0</span>
+              <span class="stat-label">To Do</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value stat-a" id="stat-a">0</span>
+              <span class="stat-label">For A</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value stat-l" id="stat-l">0</span>
+              <span class="stat-label">For L</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value stat-both" id="stat-both">0</span>
+              <span class="stat-label">Together</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value stat-done" id="stat-done">0</span>
+              <span class="stat-label">Done</span>
+            </div>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+          </div>
+        </section>
+
+        <!-- FILTERS & SEARCH -->
+        <section class="toolbar" aria-label="Filter and sort tasks">
+          <div class="filter-pills" id="assignee-filters" role="group" aria-label="Filter by person">
+            <button type="button" class="pill active" data-filter="all">All</button>
+            <button type="button" class="pill" data-filter="A">A</button>
+            <button type="button" class="pill" data-filter="L">L</button>
+            <button type="button" class="pill" data-filter="Both">A &amp; L</button>
+            <button type="button" class="pill" data-filter="due">Due / Overdue</button>
+          </div>
+
+          <div class="toolbar-right">
+            <input type="search" id="search-input" class="search-input" placeholder="Search tasks…" aria-label="Search tasks">
+            <select id="sort-select" class="sort-select" aria-label="Sort tasks">
+              <option value="smart">Smart Sort</option>
+              <option value="due">Due Date</option>
+              <option value="priority">Priority</option>
+              <option value="newest">Newest</option>
+            </select>
+          </div>
+        </section>
+
+        <div id="tag-filters" class="tag-filters" hidden aria-label="Filter by tag"></div>
+
+        <!-- ACTIVE TASK LIST -->
+        <section class="task-list-section" aria-label="Active tasks">
+          <ul id="active-list" class="task-list"></ul>
+          <div id="empty-state" class="empty-state" hidden>
+            <p class="empty-heart" aria-hidden="true">♡</p>
+            <h2>All caught up!</h2>
+            <p>Nothing left to do — go enjoy each other, or add a new shared goal.</p>
+            <button type="button" id="empty-add-btn" class="btn btn-primary" style="margin-top: 0.75rem;">
+              + Add Something Together
+            </button>
+          </div>
+        </section>
+
+        <!-- COMPLETED SECTION -->
+        <details id="completed-section" class="completed-section">
+          <summary class="completed-summary">
+            <span>Completed Together (<span id="completed-count">0</span>)</span>
+            <button type="button" id="clear-completed-btn" class="btn btn-text-danger">Clear Completed</button>
+          </summary>
+          <ul id="completed-list" class="task-list completed-list"></ul>
+        </details>
+
+        <!-- FLOATING QUICK ADD FOR MOBILE/DESKTOP -->
+        <button type="button" id="fab-add-btn" class="fab-add" aria-label="Add new to-do" title="Add new to-do">
+          +
+        </button>
+      </div>
+
+      <!-- VIEW 2: DEDICATED ADD TO-DO SCREEN -->
+      <section id="view-add" class="view-panel add-screen-card" aria-labelledby="add-screen-title" hidden>
+        <div class="add-screen-header">
+          <div>
+            <h2 id="add-screen-title" class="add-screen-title">Add Something Together ♡</h2>
+            <p class="hint-text">Create a task for A, L, or both of you.</p>
+          </div>
+          <button type="button" id="back-to-list-btn" class="btn btn-ghost">← Back to List</button>
+        </div>
+
+        <form id="add-task-form" class="composer-form add-screen-form">
+          <div class="field">
+            <label for="new-title">What do we need to do?</label>
             <input
               type="text"
               id="new-title"
-              placeholder="Add something for A &amp; L… (e.g. Thank-you cards, Book flights)"
+              placeholder="e.g. Thank-you cards, Book honeymoon flights…"
               required
               autocomplete="off"
             >
-            <button type="button" id="toggle-details-btn" class="btn btn-ghost" aria-expanded="false" aria-controls="composer-details">
-              + Details
-            </button>
-            <button type="submit" class="btn btn-primary">Add</button>
           </div>
 
-          <div id="composer-details" class="composer-details" hidden>
-            <div class="details-grid">
-              <div class="field">
-                <label for="new-assignee">Assigned To</label>
-                <select id="new-assignee">
-                  <option value="Both">A &amp; L (Together)</option>
-                  <option value="A">A</option>
-                  <option value="L">L</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="new-due">Due Date</label>
-                <input type="date" id="new-due">
-              </div>
-
-              <div class="field">
-                <label for="new-priority">Priority</label>
-                <select id="new-priority">
-                  <option value="normal">Normal</option>
-                  <option value="high">High</option>
-                  <option value="low">Low</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="new-recur">Repeat</label>
-                <select id="new-recur">
-                  <option value="none">Does not repeat</option>
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
-                </select>
-              </div>
+          <div class="details-grid">
+            <div class="field">
+              <label for="new-assignee">Assigned To</label>
+              <select id="new-assignee">
+                <option value="Both">A &amp; L (Together)</option>
+                <option value="A">A</option>
+                <option value="L">L</option>
+              </select>
             </div>
 
             <div class="field">
-              <label for="new-tags">Tags (comma-separated)</label>
-              <input type="text" id="new-tags" placeholder="home, paperwork, honeymoon, groceries">
+              <label for="new-due">Due Date</label>
+              <input type="date" id="new-due">
             </div>
 
             <div class="field">
-              <label for="new-notes">Notes or Links</label>
-              <textarea id="new-notes" rows="2" placeholder="Any details, confirmation numbers, or URLs…"></textarea>
+              <label for="new-priority">Priority</label>
+              <select id="new-priority">
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
+              </select>
             </div>
 
             <div class="field">
-              <label for="new-subtasks">Subtasks (one per line)</label>
-              <textarea id="new-subtasks" rows="2" placeholder="Step 1&#10;Step 2"></textarea>
+              <label for="new-recur">Repeat</label>
+              <select id="new-recur">
+                <option value="none">Does not repeat</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="new-tags">Tags (comma-separated)</label>
+            <input type="text" id="new-tags" placeholder="home, paperwork, honeymoon, groceries">
+          </div>
+
+          <div class="field">
+            <label for="new-notes">Notes or Links</label>
+            <textarea id="new-notes" rows="3" placeholder="Any details, confirmation numbers, or URLs…"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="new-subtasks">Subtasks (one per line)</label>
+            <textarea id="new-subtasks" rows="3" placeholder="Step 1&#10;Step 2"></textarea>
+          </div>
+
+          <div class="add-screen-actions">
+            <button type="button" id="cancel-add-btn" class="btn btn-ghost">Cancel</button>
+            <div class="add-screen-actions-right">
+              <button type="button" id="save-another-btn" class="btn btn-ghost">Save &amp; Add Another</button>
+              <button type="submit" class="btn btn-primary">Save To-Do ♡</button>
             </div>
           </div>
         </form>
       </section>
-
-      <!-- FILTERS & SEARCH -->
-      <section class="toolbar" aria-label="Filter and sort tasks">
-        <div class="filter-pills" id="assignee-filters" role="group" aria-label="Filter by person">
-          <button type="button" class="pill active" data-filter="all">All</button>
-          <button type="button" class="pill" data-filter="A">A</button>
-          <button type="button" class="pill" data-filter="L">L</button>
-          <button type="button" class="pill" data-filter="Both">A &amp; L</button>
-          <button type="button" class="pill" data-filter="due">Due / Overdue</button>
-        </div>
-
-        <div class="toolbar-right">
-          <input type="search" id="search-input" class="search-input" placeholder="Search tasks…" aria-label="Search tasks">
-          <select id="sort-select" class="sort-select" aria-label="Sort tasks">
-            <option value="smart">Smart Sort</option>
-            <option value="due">Due Date</option>
-            <option value="priority">Priority</option>
-            <option value="newest">Newest</option>
-          </select>
-        </div>
-      </section>
-
-      <div id="tag-filters" class="tag-filters" hidden aria-label="Filter by tag"></div>
-
-      <!-- ACTIVE TASK LIST -->
-      <section class="task-list-section" aria-label="Active tasks">
-        <ul id="active-list" class="task-list"></ul>
-        <div id="empty-state" class="empty-state" hidden>
-          <p class="empty-heart" aria-hidden="true">♡</p>
-          <h2>All caught up!</h2>
-          <p>No matching tasks right now. Enjoy the moment together, or add something above.</p>
-        </div>
-      </section>
-
-      <!-- COMPLETED SECTION -->
-      <details id="completed-section" class="completed-section">
-        <summary class="completed-summary">
-          <span>Completed Together (<span id="completed-count">0</span>)</span>
-          <button type="button" id="clear-completed-btn" class="btn btn-text-danger">Clear Completed</button>
-        </summary>
-        <ul id="completed-list" class="task-list completed-list"></ul>
-      </details>
     </main>
   </div>
 
