@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem('al-color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) {}
+  </script>
   <title>A &amp; L — One-Time GitHub Setup</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +57,10 @@
   </style>
 </head>
 <body>
+  <button type="button" id="corner-theme-btn" class="corner-theme-btn" aria-label="Toggle color theme" title="Switch Light / Dark theme">
+    <span aria-hidden="true" id="corner-theme-icon">☾</span>
+  </button>
+
   <main class="setup-shell">
     <div class="setup-card">
       <div>
@@ -122,6 +134,39 @@
       const downloadBtn = document.getElementById('download-btn');
       const copyBtn = document.getElementById('copy-btn');
       const generateBtn = document.getElementById('generate-btn');
+      const cornerThemeBtn = document.getElementById('corner-theme-btn');
+      const cornerThemeIcon = document.getElementById('corner-theme-icon');
+      const THEME_KEY = 'al-color-scheme';
+
+      function getRendered() {
+        try {
+          const s = localStorage.getItem(THEME_KEY);
+          if (s === 'light' || s === 'dark') return s;
+        } catch (_) {}
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function syncThemeBtn() {
+        const isDark = getRendered() === 'dark';
+        cornerThemeIcon.textContent = isDark ? '☀' : '☾';
+        cornerThemeBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      }
+
+      cornerThemeBtn.addEventListener('click', () => {
+        const sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const target = getRendered() === 'dark' ? 'light' : 'dark';
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (target === sys) {
+          meta.content = 'light dark';
+          try { localStorage.removeItem(THEME_KEY); } catch (_) {}
+        } else {
+          meta.content = target;
+          try { localStorage.setItem(THEME_KEY, target); } catch (_) {}
+        }
+        syncThemeBtn();
+      });
+
+      syncThemeBtn();
 
       let generatedCode = '';
 

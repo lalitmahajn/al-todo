@@ -74,6 +74,34 @@ a:hover {
   text-decoration: underline;
 }
 
+.corner-theme-btn {
+  position: fixed;
+  top: calc(0.85rem + env(safe-area-inset-top));
+  right: 0.85rem;
+  z-index: 50;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.corner-theme-btn:hover {
+  border-color: var(--accent);
+  transform: scale(1.05);
+}
+
+.app-header {
+  padding-right: 3.25rem;
+}
+
 /* ==================== LOCK SCREEN ==================== */
 .lock-screen {
   min-height: 100dvh;

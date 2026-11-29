@@ -85,6 +85,8 @@
   const closeSettingsDialogBtn = $('close-settings-dialog');
   const doneSettingsDialogBtn = $('done-settings-dialog');
   const settingsRepoInfo = $('settings-repo-info');
+  const cornerThemeBtn = $('corner-theme-btn');
+  const cornerThemeIcon = $('corner-theme-icon');
   const toastEl = $('toast');
 
   let toastTimer = null;
@@ -823,6 +825,21 @@
   }
 
   // ==================== SETTINGS & THEME ====================
+  function getRenderedScheme() {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch (_) {}
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function updateCornerThemeButton() {
+    const rendered = getRenderedScheme();
+    const isDark = rendered === 'dark';
+    cornerThemeIcon.textContent = isDark ? '☀' : '☾';
+    cornerThemeBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
   function syncThemeRadios() {
     let current = 'system';
     try {
@@ -831,6 +848,7 @@
     } catch (_) {}
     const radio = settingsDialog.querySelector(`input[name="theme"][value="${current}"]`);
     if (radio) radio.checked = true;
+    updateCornerThemeButton();
   }
 
   function applyThemeChoice(val) {
@@ -842,7 +860,17 @@
       meta.content = 'light dark';
       try { localStorage.removeItem(THEME_STORAGE_KEY); } catch (_) {}
     }
+    updateCornerThemeButton();
   }
+
+  cornerThemeBtn.addEventListener('click', () => {
+    const systemScheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    const target = getRenderedScheme() === 'dark' ? 'light' : 'dark';
+    applyThemeChoice(target === systemScheme ? 'system' : target);
+    syncThemeRadios();
+  });
+
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateCornerThemeButton);
 
   settingsDialog.addEventListener('change', (e) => {
     if (e.target.name === 'theme') {
