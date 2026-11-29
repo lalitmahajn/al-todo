@@ -4,11 +4,11 @@
   "description": "Our shared post-wedding to-do list and planner.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#FAF7F2",
-  "theme_color": "#B85D43",
+  "background_color": "#FFF8F6",
+  "theme_color": "#C2435D",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23FAF7F2'/%3E%3Ccircle cx='64' cy='64' r='50' fill='none' stroke='%23B85D43' stroke-width='4'/%3E%3Ctext x='64' y='74' text-anchor='middle' font-family='Georgia,serif' font-size='40' font-weight='bold' fill='%232A2421'%3EA%26L%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23FFF8F6'/%3E%3Cpath d='M44 92 C44 92 14 73 14 53 C14 41 23 34 32 34 C38 34 42 37.5 44 42 C46 37.5 50 34 56 34 C65 34 74 41 74 53 C74 73 44 92 44 92 Z' fill='%23C2435D' stroke='%23FFF8F6' stroke-width='3'/%3E%3Ctext x='44' y='68' text-anchor='middle' font-family='Georgia,serif' font-size='24' font-weight='bold' fill='%23FFFFFF'%3EA%3C/text%3E%3Cpath d='M84 92 C84 92 54 73 54 53 C54 41 63 34 72 34 C78 34 82 37.5 84 42 C86 37.5 90 34 96 34 C105 34 114 41 114 53 C114 73 84 92 84 92 Z' fill='%237C5295' stroke='%23FFF8F6' stroke-width='3'/%3E%3Ctext x='84' y='68' text-anchor='middle' font-family='Georgia,serif' font-size='24' font-weight='bold' fill='%23FFFFFF'%3EL%3C/text%3E%3C/svg%3E",
       "sizes": "128x128",
       "type": "image/svg+xml"
     }
