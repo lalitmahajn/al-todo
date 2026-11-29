@@ -90,6 +90,7 @@
   const editDue = $('edit-due');
   const editPriority = $('edit-priority');
   const editRecur = $('edit-recur');
+  const editCreatedBy = $('edit-created-by');
   const editTags = $('edit-tags');
   const editNotes = $('edit-notes');
   const editNotesLinks = $('edit-notes-links');
@@ -563,6 +564,7 @@
     editDue.value = task.dueDate || '';
     editPriority.value = task.priority || 'normal';
     editRecur.value = task.recurrence || 'none';
+    if (editCreatedBy) editCreatedBy.value = task.createdBy || '';
     editTags.value = (task.tags || []).join(', ');
     editNotes.value = task.notes || '';
     if (editMoreOptions) {
@@ -660,6 +662,10 @@
     task.dueDate = editDue.value || '';
     task.priority = editPriority.value;
     task.recurrence = editRecur.value;
+    if (editCreatedBy) {
+      if (editCreatedBy.value) task.createdBy = editCreatedBy.value;
+      else delete task.createdBy;
+    }
     task.tags = parseTags(editTags.value);
     task.notes = editNotes.value.trim();
     task.subtasks = state.editingSubtasks
@@ -1009,12 +1015,8 @@
 
       const stampParts = [];
       const createdLbl = formatShortDate(task.createdAt);
-      const bySuffix = task.createdBy ? ` by ${task.createdBy}` : '';
-      if (createdLbl) {
-        stampParts.push(`Added ${createdLbl}${bySuffix}`);
-      } else if (task.createdBy) {
-        stampParts.push(`Created by ${task.createdBy}`);
-      }
+      if (createdLbl) stampParts.push(`Added ${createdLbl}`);
+      stampParts.push(`Created by ${task.createdBy || '—'}`);
       const updatedLbl = formatShortDate(task.updatedAt);
       if (updatedLbl && task.updatedAt !== task.createdAt && updatedLbl !== createdLbl) {
         stampParts.push(`Updated ${updatedLbl}`);
