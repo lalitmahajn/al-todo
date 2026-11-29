@@ -1114,8 +1114,11 @@
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === 'light' || saved === 'dark') return saved;
+      if (saved === 'system') {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
     } catch (_) {}
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'light';
   }
 
   function updateCornerThemeButton() {
@@ -1147,10 +1150,10 @@
   }
 
   function syncThemeRadios() {
-    let current = 'system';
+    let current = 'light';
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === 'light' || saved === 'dark') current = saved;
+      if (saved === 'light' || saved === 'dark' || saved === 'system') current = saved;
     } catch (_) {}
     const radio = settingsDialog.querySelector(`input[name="theme"][value="${current}"]`);
     if (radio) radio.checked = true;
@@ -1159,20 +1162,22 @@
 
   function applyThemeChoice(val) {
     const meta = document.querySelector('meta[name="color-scheme"]');
-    if (val === 'light' || val === 'dark') {
-      meta.content = val;
-      try { localStorage.setItem(THEME_STORAGE_KEY, val); } catch (_) {}
-    } else {
+    if (val === 'dark') {
+      meta.content = 'dark';
+      try { localStorage.setItem(THEME_STORAGE_KEY, 'dark'); } catch (_) {}
+    } else if (val === 'system') {
       meta.content = 'light dark';
-      try { localStorage.removeItem(THEME_STORAGE_KEY); } catch (_) {}
+      try { localStorage.setItem(THEME_STORAGE_KEY, 'system'); } catch (_) {}
+    } else {
+      meta.content = 'light';
+      try { localStorage.setItem(THEME_STORAGE_KEY, 'light'); } catch (_) {}
     }
     updateCornerThemeButton();
   }
 
   function toggleQuickTheme() {
-    const systemScheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     const target = getRenderedScheme() === 'dark' ? 'light' : 'dark';
-    applyThemeChoice(target === systemScheme ? 'system' : target);
+    applyThemeChoice(target);
     syncThemeRadios();
   }
 
@@ -1201,7 +1206,7 @@
 
   window.addEventListener('storage', (e) => {
     if (e.key === THEME_STORAGE_KEY) {
-      applyThemeChoice(e.newValue || 'system');
+      applyThemeChoice(e.newValue || 'light');
       syncThemeRadios();
     }
   });

@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --bg: light-dark(#FFF8F6, #171114);
   --surface: light-dark(#FFFFFF, #231A1E);
@@ -41,6 +41,10 @@
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
   color-scheme: light;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light dark"]) {
+  color-scheme: light dark;
 }
 
 *, *::before, *::after {

@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <script>
     try {
       const savedScheme = localStorage.getItem('al-color-scheme');
-      if (savedScheme === 'light' || savedScheme === 'dark') {
-        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      if (savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = 'dark';
+      } else if (savedScheme === 'system') {
+        document.querySelector('meta[name="color-scheme"]').content = 'light dark';
       }
     } catch (_) {}
   </script>
@@ -142,8 +144,11 @@
         try {
           const s = localStorage.getItem(THEME_KEY);
           if (s === 'light' || s === 'dark') return s;
+          if (s === 'system') {
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
         } catch (_) {}
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        return 'light';
       }
 
       function syncThemeBtn() {
@@ -153,16 +158,9 @@
       }
 
       cornerThemeBtn.addEventListener('click', () => {
-        const sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         const target = getRendered() === 'dark' ? 'light' : 'dark';
-        const meta = document.querySelector('meta[name="color-scheme"]');
-        if (target === sys) {
-          meta.content = 'light dark';
-          try { localStorage.removeItem(THEME_KEY); } catch (_) {}
-        } else {
-          meta.content = target;
-          try { localStorage.setItem(THEME_KEY, target); } catch (_) {}
-        }
+        document.querySelector('meta[name="color-scheme"]').content = target;
+        try { localStorage.setItem(THEME_KEY, target); } catch (_) {}
         syncThemeBtn();
       });
 
