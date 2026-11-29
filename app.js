@@ -1013,24 +1013,30 @@
         details.appendChild(emptyHint);
       }
 
-      const stampParts = [];
+      const dateParts = [];
       const createdLbl = formatShortDate(task.createdAt);
-      if (createdLbl) stampParts.push(`Added ${createdLbl}`);
-      stampParts.push(`Created by ${task.createdBy || '—'}`);
+      if (createdLbl) dateParts.push(`Added ${createdLbl}`);
       const updatedLbl = formatShortDate(task.updatedAt);
       if (updatedLbl && task.updatedAt !== task.createdAt && updatedLbl !== createdLbl) {
-        stampParts.push(`Updated ${updatedLbl}`);
+        dateParts.push(`Updated ${updatedLbl}`);
       }
       if (task.completed && task.completedAt) {
         const doneLbl = formatShortDate(task.completedAt);
-        if (doneLbl) stampParts.push(`Completed ${doneLbl}`);
+        if (doneLbl) dateParts.push(`Completed ${doneLbl}`);
       }
-      if (stampParts.length) {
-        const stamps = document.createElement('p');
-        stamps.className = 'task-timestamps';
-        stamps.textContent = stampParts.join(' · ');
-        details.appendChild(stamps);
+
+      const stamps = document.createElement('div');
+      stamps.className = 'task-timestamps';
+      if (dateParts.length) {
+        const dateSpan = document.createElement('span');
+        dateSpan.textContent = dateParts.join(' · ');
+        stamps.appendChild(dateSpan);
       }
+      const bySpan = document.createElement('span');
+      bySpan.className = 'task-created-by';
+      bySpan.textContent = `Created by ${task.createdBy || '—'}`;
+      stamps.appendChild(bySpan);
+      details.appendChild(stamps);
 
       const actions = document.createElement('div');
       actions.className = 'task-actions';

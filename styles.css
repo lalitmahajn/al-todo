@@ -1124,9 +1124,20 @@ textarea:focus {
 }
 
 .task-timestamps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
   margin: 0;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--border);
   font-size: 0.75rem;
   color: var(--text-muted);
+}
+
+.task-created-by {
+  font-weight: 600;
 }
 
 .btn-sm {
