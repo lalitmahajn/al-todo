@@ -56,7 +56,6 @@
   const addTaskForm = $('add-task-form');
   const newTitle = $('new-title');
   const newDue = $('new-due');
-  const newDue = $('new-due');
   const newPriority = $('new-priority');
   const newRecur = $('new-recur');
   const newTags = $('new-tags');
