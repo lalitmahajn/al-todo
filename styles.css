@@ -845,6 +845,18 @@ textarea:focus {
   gap: 0.75rem;
 }
 
+.edit-top-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 500px) {
+  .edit-top-grid {
+    grid-template-columns: 1fr 1.35fr;
+  }
+}
+
 /* ==================== TOOLBAR & FILTERS ==================== */
 .toolbar {
   display: flex;
@@ -1296,6 +1308,8 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   max-height: 90dvh;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .dialog-header {
@@ -1537,7 +1551,7 @@ dialog::backdrop {
 
   .dialog-footer {
     padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 
   .toast {

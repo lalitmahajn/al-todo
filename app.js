@@ -85,6 +85,7 @@
   const editTags = $('edit-tags');
   const editNotes = $('edit-notes');
   const editNotesLinks = $('edit-notes-links');
+  const editMoreOptions = $('edit-more-options');
   const editSubtasksList = $('edit-subtasks-list');
   const newSubtaskInline = $('new-subtask-inline');
   const addSubtaskInlineBtn = $('add-subtask-inline-btn');
@@ -553,10 +554,20 @@
     editRecur.value = task.recurrence || 'none';
     editTags.value = (task.tags || []).join(', ');
     editNotes.value = task.notes || '';
+    if (editMoreOptions) {
+      editMoreOptions.open = !!(
+        (task.priority && task.priority !== 'normal') ||
+        (task.recurrence && task.recurrence !== 'none') ||
+        (task.tags && task.tags.length) ||
+        task.notes
+      );
+    }
 
     renderNotesLinks(task.notes || '');
     renderEditSubtasks();
     taskDialog.showModal();
+    const body = taskDialog.querySelector('.dialog-body');
+    if (body) body.scrollTop = 0;
   }
 
   function appendNotesLinks(container, notesText) {

@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <button type="button" id="corner-theme-btn" class="corner-theme-btn" aria-label="Toggle color theme" title="Switch Light / Dark theme">
@@ -304,7 +304,7 @@
           <input type="text" id="edit-title" required>
         </div>
 
-        <div class="details-grid">
+        <div class="edit-top-grid">
           <div class="field">
             <label for="edit-assignee">Assigned To</label>
             <select id="edit-assignee">
@@ -321,36 +321,6 @@
               <button type="button" class="btn btn-ghost btn-clear-date" data-clear-date="edit-due" title="Clear due date">No date</button>
             </div>
           </div>
-
-          <div class="field">
-            <label for="edit-priority">Priority</label>
-            <select id="edit-priority">
-              <option value="normal">Normal</option>
-              <option value="high">High</option>
-              <option value="low">Low</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="edit-recur">Repeat</label>
-            <select id="edit-recur">
-              <option value="none">Does not repeat</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-              <option value="monthly">Monthly</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="edit-tags">Tags (comma-separated)</label>
-          <input type="text" id="edit-tags" placeholder="home, paperwork">
-        </div>
-
-        <div class="field">
-          <label for="edit-notes">Notes &amp; Links</label>
-          <textarea id="edit-notes" rows="3"></textarea>
-          <div id="edit-notes-links" class="notes-links" hidden></div>
         </div>
 
         <div class="field">
@@ -361,13 +331,50 @@
             <button type="button" id="add-subtask-inline-btn" class="btn btn-ghost">Add</button>
           </div>
         </div>
+
+        <details id="edit-more-options" class="more-options">
+          <summary class="more-options-summary">More options (priority, repeat, tags, notes)</summary>
+          <div class="more-options-body">
+            <div class="details-grid">
+              <div class="field">
+                <label for="edit-priority">Priority</label>
+                <select id="edit-priority">
+                  <option value="normal">Normal</option>
+                  <option value="high">High</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="edit-recur">Repeat</label>
+                <select id="edit-recur">
+                  <option value="none">Does not repeat</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="edit-tags">Tags (comma-separated)</label>
+              <input type="text" id="edit-tags" placeholder="home, paperwork">
+            </div>
+
+            <div class="field">
+              <label for="edit-notes">Notes &amp; Links</label>
+              <textarea id="edit-notes" rows="3"></textarea>
+              <div id="edit-notes-links" class="notes-links" hidden></div>
+            </div>
+          </div>
+        </details>
       </div>
 
       <footer class="dialog-footer">
-        <button type="button" id="delete-task-btn" class="btn btn-danger-ghost">Delete Task</button>
+        <button type="button" id="delete-task-btn" class="btn btn-danger-ghost btn-sm">Delete</button>
         <div class="dialog-footer-right">
-          <button type="button" id="cancel-task-dialog" class="btn btn-ghost">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <button type="button" id="cancel-task-dialog" class="btn btn-ghost btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
         </div>
       </footer>
     </form>
@@ -423,6 +430,6 @@
   <script src="config.js"></script>
   <script src="crypto.js"></script>
   <script src="github-sync.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
