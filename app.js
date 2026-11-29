@@ -37,7 +37,8 @@
   const syncStatus = $('sync-status');
   const switchPartnerBtn = $('switch-partner-btn');
   const activeAvatar = $('active-avatar');
-  const activePartnerLabel = $('active-partner-label');
+  const greetingText = $('greeting-text');
+  const headerThemeBtn = $('header-theme-btn');
   const syncBtn = $('sync-btn');
   const settingsBtn = $('settings-btn');
   const lockBtn = $('lock-btn');
@@ -377,10 +378,16 @@
     render();
   }
 
+  function getGreeting() {
+    const h = new Date().getHours();
+    const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    return `${part}, ${state.partner} ♡`;
+  }
+
   function updatePartnerUI() {
     activeAvatar.textContent = state.partner;
     activeAvatar.className = `avatar ${state.partner === 'A' ? 'avatar-a' : 'avatar-l'}`;
-    activePartnerLabel.textContent = state.partner;
+    if (greetingText) greetingText.textContent = getGreeting();
   }
 
   switchPartnerBtn.addEventListener('click', () => {
@@ -869,6 +876,27 @@
     const isDark = rendered === 'dark';
     cornerThemeIcon.textContent = isDark ? '☀' : '☾';
     cornerThemeBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+    if (headerThemeBtn) {
+      headerThemeBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      headerThemeBtn.replaceChildren();
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('class', 'ui-icon');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('stroke-width', '1.8');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+      if (isDark) {
+        path.setAttribute('d', 'M12 3v2m0 14v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.05 16.95l-1.41 1.41m12.72 0-1.42-1.41M7.05 7.05 5.64 5.64M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z');
+      } else {
+        path.setAttribute('d', 'M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z');
+      }
+      svg.appendChild(path);
+      headerThemeBtn.appendChild(svg);
+    }
   }
 
   function syncThemeRadios() {
@@ -894,12 +922,15 @@
     updateCornerThemeButton();
   }
 
-  cornerThemeBtn.addEventListener('click', () => {
+  function toggleQuickTheme() {
     const systemScheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     const target = getRenderedScheme() === 'dark' ? 'light' : 'dark';
     applyThemeChoice(target === systemScheme ? 'system' : target);
     syncThemeRadios();
-  });
+  }
+
+  cornerThemeBtn.addEventListener('click', toggleQuickTheme);
+  if (headerThemeBtn) headerThemeBtn.addEventListener('click', toggleQuickTheme);
 
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateCornerThemeButton);
 

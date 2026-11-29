@@ -115,13 +115,17 @@
       </div>
 
       <div class="header-actions">
-        <button type="button" id="switch-partner-btn" class="partner-badge" title="Switch between A and L">
+        <button type="button" id="switch-partner-btn" class="partner-badge" title="Tap to switch between A and L">
           <span class="avatar" id="active-avatar">A</span>
-          <span id="active-partner-label">A</span>
+          <span class="partner-switch-hint">Switch</span>
         </button>
 
-        <button type="button" id="settings-btn" class="btn btn-ghost" command="show-modal" commandfor="settings-dialog" title="Settings, Sync &amp; Lock">
-          ⚙
+        <button type="button" id="header-theme-btn" class="icon-circle-btn" aria-label="Toggle color theme" title="Switch Light / Dark theme">
+          <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button type="button" id="settings-btn" class="icon-circle-btn" command="show-modal" commandfor="settings-dialog" aria-label="Preferences" title="Settings, Sync &amp; Lock">
+          <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
     </header>
@@ -134,10 +138,11 @@
     <main class="app-main">
       <!-- VIEW 1: LIST VIEW -->
       <div id="view-list" class="view-panel">
-        <!-- SLIM COUPLE PROGRESS STRIP -->
+        <!-- ROMANTIC GREETING & PROGRESS CARD -->
         <section class="summary-strip" aria-label="Couple progress">
           <div class="summary-strip-row">
-            <span class="summary-strip-text" id="summary-text">0 to do · 0 done ♡</span>
+            <span class="greeting-text" id="greeting-text">Welcome back ♡</span>
+            <span class="summary-strip-text" id="summary-text">0 to do · 0 done</span>
           </div>
           <div class="progress-track" aria-hidden="true">
             <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
@@ -153,8 +158,8 @@
             <button type="button" class="pill" data-filter="Both">A &amp; L</button>
           </div>
 
-          <button type="button" id="toggle-search-btn" class="pill" aria-expanded="false" aria-controls="search-drawer" title="Search, sort &amp; tags">
-            🔍 Filter
+          <button type="button" id="toggle-search-btn" class="icon-circle-btn" aria-expanded="false" aria-controls="search-drawer" aria-label="Search, sort and filter" title="Search, sort &amp; tags">
+            <svg viewBox="0 0 24 24" class="ui-icon" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
           </button>
         </section>
 
